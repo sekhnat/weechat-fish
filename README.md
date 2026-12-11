@@ -330,6 +330,8 @@ maintainers:
   handling of cut-off messages.
 - [bioboy/FiSH-weechat](https://github.com/bioboy/FiSH-weechat): the Blowfish
   implementation with 72-byte keys that the pure-Python version reproduces.
+- [predakanga/irccrypt](https://github.com/predakanga/irccrypt): the basis of
+  the CBC mode support.
 
 Blowfish and DH1080 code by Bjorn Edstrom. Thanks to everyone who
 contributed: David Flatz, Charles Franklin, Markus Näsman, Marcin Kurczewski,
