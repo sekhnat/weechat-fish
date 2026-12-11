@@ -1,0 +1,1395 @@
+{
+ "ecb": [
+  {
+   "key": "k",
+   "plain": "hello",
+   "cipher": "+OK ilP8k/uQAaU/",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "k",
+   "plain": "aaaaaaa",
+   "cipher": "+OK w9AVf/wvcbe0",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "k",
+   "plain": "aaaaaaaa",
+   "cipher": "+OK hbR7l0rLIUS1",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "k",
+   "plain": "aaaaaaaaa",
+   "cipher": "+OK hbR7l0rLIUS1pidhr.NfjzI0",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "k",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "cipher": "+OK 4a/wG0O/nTe07bv7z/DJPqt01jPfQ0vbtWj/LQ27w.POdmo1gbyK8/FPh3U1sz6WC0m65Wm1WC7gF1LyJyA.n41L0/TtnVQ/P5m0S/V1.jx.X2IdP0l7P1Y.Mq9ht1F/FWU14a/wG0O/nTe07bv7z/DJPqt01jPfQ0vbtWj/LQ27w.POdmo1gbyK8/FPh3U1rbVYS/8l0510",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "k",
+   "plain": "héllo wörld ✓ 日本語",
+   "cipher": "+OK lOFCo1477nY1faEcv/lF3Kv1SmlLW0Sh6sV0bxWfY.Luz9x/",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "k",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "cipher": "+OK /WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r.c.xcF1.6w3C/",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "plain": "hello",
+   "cipher": "+OK 1.x2A1TE30W0",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "plain": "aaaaaaa",
+   "cipher": "+OK fSaCu.Rp9Dz1",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "plain": "aaaaaaaa",
+   "cipher": "+OK B.81b0qfbzu0",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "plain": "aaaaaaaaa",
+   "cipher": "+OK B.81b0qfbzu0T2ThD/IEMzK/",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "cipher": "+OK Mi0hD0NMREy0cBemq18k9Si0BRSeU1KJPbd.ggX2Q1G2TFN0OrMJS1eSS4I1.d5ZI.yUwGf0QpaaS.oZ3pu1AaW8f.9IK8B1RVLps1I8tlL.4QLrC18fo.e/X8M9j1FBtQ01Mi0hD0NMREy0cBemq18k9Si0BRSeU1KJPbd.ggX2Q1G2TFN0OrMJS1eSS4I10iD4C0G7rxY.",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "plain": "héllo wörld ✓ 日本語",
+   "cipher": "+OK 0dsJY0r.WaT/HQ7Kc/8qRTq/q5Dc00GwgPy.1p9EO0ec9Fg0",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "cipher": "+OK u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..hyc3z.t0.I3.",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "hello",
+   "cipher": "+OK 2Vefn0Tw5Mt0",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "aaaaaaa",
+   "cipher": "+OK zEJ/f1eWLIw.",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "aaaaaaaa",
+   "cipher": "+OK 6J2sM1mHjYf.",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "aaaaaaaaa",
+   "cipher": "+OK 6J2sM1mHjYf.qV3ni1lx/Ni1",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "cipher": "+OK d8ILd16qeNp.oXSK6/WjnvC/1DDxX/yfTka11Ruig.7otCZ1g2UsA.6HDHJ.Q4KlR.P1Dhu.VneQo0OcZk40mYK0J0XkWxA0Isz3p/eWvVw1BnrZo1So.C8/R8QpJ1hfGQQ0d8ILd16qeNp.oXSK6/WjnvC/1DDxX/yfTka11Ruig.7otCZ1g2UsA.6HDHJ.088ga1XWhDJ/",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "héllo wörld ✓ 日本語",
+   "cipher": "+OK NCTL//QDWkR0Jvck0/6Flbz0g56A6/OAvXF.YLIFA/OfK040",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "cipher": "+OK kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0HyruE1YiILG1",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "hello",
+   "cipher": "+OK Z3ptQ1sUv661",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "aaaaaaa",
+   "cipher": "+OK lTjKd0D32UP.",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "aaaaaaaa",
+   "cipher": "+OK /6Fos1moXIc0",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "aaaaaaaaa",
+   "cipher": "+OK /6Fos1moXIc0kWkyW0Wdlrw0",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "cipher": "+OK .lH1K/PpI/8/RwjNd/kEqEJ1SI6.50miFf4/lQi/I1pZIUr.V5XxO/BdDlL/X76DH.l2oyr/K4OP61NXYZb.Vs672.F8ZOF18zhSe1bRNgV/qttYm1U7HNL0piCdz1wMyiE..lH1K/PpI/8/RwjNd/kEqEJ1SI6.50miFf4/lQi/I1pZIUr.V5XxO/BdDlL/GfQkd.2xUxk/",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "héllo wörld ✓ 日本語",
+   "cipher": "+OK H.teN/.C9Cn/sWAll1dQ6/T.MxY27.6AflN1MQu2M0CjRMy.",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "cipher": "+OK fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/FrzGl0MEsEC/",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "hello",
+   "cipher": "+OK hIx.G.tt7ir.",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "aaaaaaa",
+   "cipher": "+OK YNhnb.H5op//",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "aaaaaaaa",
+   "cipher": "+OK pTRq/1GF7TS.",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "aaaaaaaaa",
+   "cipher": "+OK pTRq/1GF7TS.QhW1M/XOX7s0",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "cipher": "+OK NYqko1J1Dri1bTpBx1S7gfs1qtg.H0J7n2Z10J.aS.hXxYT1vfJWj1CC43F1qMDBc0APVoR1xjYwZ0jljbQ.114t5/JYIDh1xkEnG1Lp7Lt.jENw//Hz/Cd0FBMbC0.jif/1NYqko1J1Dri1bTpBx1S7gfs1qtg.H0J7n2Z10J.aS.hXxYT1vfJWj1CC43F1of964.o55of/",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "héllo wörld ✓ 日本語",
+   "cipher": "+OK p3AWT0VHYTH/mhLR0/CCJle.gWF7Y0NBbHA.eOH/m/sTdoJ/",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "cipher": "+OK cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE15j2VE0YqJ7/.",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "hello",
+   "cipher": "+OK LCxX/1tx8oR.",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "aaaaaaa",
+   "cipher": "+OK jOpnQ0ubOAd/",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "aaaaaaaa",
+   "cipher": "+OK d.QPA0oAckb0",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "aaaaaaaaa",
+   "cipher": "+OK d.QPA0oAckb0TYa.i.sVOWZ.",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "cipher": "+OK fKofv/vS4oa1IwUG7./R6So13ErdB/XP4ME0nCELH.x1ltA031uJb.j3Wf5/M7bN30W7lTb0crIjg16fYy30xAeIE0DO3sV/o8X5a.8.J/c/lHfWC1j//cL/KTadK.pjcB81fKofv/vS4oa1IwUG7./R6So13ErdB/XP4ME0nCELH.x1ltA031uJb.j3Wf5/iHBTF1bQXcG.",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "héllo wörld ✓ 日本語",
+   "cipher": "+OK P4gsJ..KrMZ/nGm6I.wYJ6l..K4CW.eHa2U0xl/Bd0RZnEh0",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "cipher": "+OK 1ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM1QFqPJ/evAFQ/",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "hello",
+   "cipher": "+OK qCrNx.K2ZcP.",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "aaaaaaa",
+   "cipher": "+OK Ypyl7.eS8Is.",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "aaaaaaaa",
+   "cipher": "+OK SOt4l/COUO3.",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "aaaaaaaaa",
+   "cipher": "+OK SOt4l/COUO3.uKcfh.h9F4..",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "cipher": "+OK UBhwu01kJS1008IJb0.n8vw1Uucjg.97ZCQ.v7ZUA1b2y06/nbNr10fWl260KUJUl/zu6A1/mvLhc0fE/vo08VrWl0jxAhY/2942w/iqnEW.OEMco.El7fW1tEkiR/1FnSg1UBhwu01kJS1008IJb0.n8vw1Uucjg.97ZCQ.v7ZUA1b2y06/nbNr10fWl260UIaDw01qOpT.",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "héllo wörld ✓ 日本語",
+   "cipher": "+OK oQjUF/q5Bau/RCXAJ0IWAJF0GL/gB.Q6PQq0HhQ9Q0T5vQ00",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "cipher": "+OK BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/xtGWO1bwXY8.",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "plain": "hello",
+   "cipher": "+OK sJpGk1C0.jJ/",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "plain": "aaaaaaa",
+   "cipher": "+OK UGP6n0wToA/0",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "plain": "aaaaaaaa",
+   "cipher": "+OK B/R1s.A5jxU0",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "plain": "aaaaaaaaa",
+   "cipher": "+OK B/R1s.A5jxU0VMDEt0.NnAt.",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "cipher": "+OK W3Osg1mmuWC.HZx8q1bsVbf16WuXO/tMdoL0o.jH4/NFH3U0vBA.V/9OjnG/JwJvB1/GG7L15enIh1jv77l0y0IRk1zLBu./Z3pas1VjYQg0ZyVSL.P.R4p0T8PPb1JOTDn1W3Osg1mmuWC.HZx8q1bsVbf16WuXO/tMdoL0o.jH4/NFH3U0vBA.V/9OjnG/x6tPf/DLcis/",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "plain": "héllo wörld ✓ 日本語",
+   "cipher": "+OK XQmYP0UPRey.9Njkw1rPg7E.imPLA.XQG4K1nuTMl.pqi/o0",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "cipher": "+OK YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.2NFUE0mOz.G.",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  }
+ ],
+ "cbc": [
+  {
+   "key": "cbc:8bytekey",
+   "plain": "hello",
+   "iv": "ab7e825e46223950",
+   "cipher": "+OK *q36CXkYiOVDxiYvgw9PYrg==",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "cbc:8bytekey",
+   "plain": "aaaaaaa",
+   "iv": "43fa691886128222",
+   "cipher": "+OK *Q/ppGIYSgiJVSDsXOjoaEQ==",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:8bytekey",
+   "plain": "aaaaaaaa",
+   "iv": "32e2e2f94b80dcf3",
+   "cipher": "+OK *MuLi+UuA3PNVnh7LW/whSA==",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:8bytekey",
+   "plain": "aaaaaaaaa",
+   "iv": "f0a7ed3ea9774550",
+   "cipher": "+OK *8KftPql3RVDj7/F52S0A/DXdDAafZfyh",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:8bytekey",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "iv": "6b69d84d0d52b088",
+   "cipher": "+OK *a2nYTQ1SsIg3GCia4t7ihJFjnyqkeksTXRNdCeH+SqNtuO1ru7NafqyyCO+Cyxbu6qmXMfVh6IxJ9Si7t9lNmky5gU0ViiCqJmg3EQMHovG3KPKMJJ1N8B1LQYdVW41ABCSIxY3HD4uZyMGA7+KLR7n4qFmERwtjgyqMigasFAoXmffJI/NoJvBca14GGPix",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "cbc:8bytekey",
+   "plain": "héllo wörld ✓ 日本語",
+   "iv": "c07d8d899282ad5d",
+   "cipher": "+OK *wH2NiZKCrV3DQMJtscCxWsonLmLp+cYcKpzEq8b7/JkjsgX6poo+Ng==",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "cbc:8bytekey",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "iv": "63a1e64615f057d3",
+   "cipher": "+OK *Y6HmRhXwV9M8FdBf5oYkEFMWHqkjptNxOiuf5iE149sUxOQ07VgbAIpwOCsBeDlCKaCcaCo2tX9aSjZig6BB6Pwey9HBIf+X0vLq6NfuxmcPNqtLPjAdJ33t3Zt/Y08s+W3Rgu6hVjz4kXi2D3ykFwY1R1wFx9wRCyJAOe6KcM+RxHv00MM1nrTOw/ItGTFlYhs0aHQdyouAsNAqN4IQ5OcVMzTcIGW3aCsfgBrMC+T+QDGmKdZ6yWvd70CR9FMfsZIY8F5WAEVAs9WiQcGlTVnDCXQdHyGteZKMgwT90o0PqoPY12YgHfMEVsPnUIpUpRJ+S4XsYJRiec4/s9/8CJCHhUDoAWhNtZPU0zY6De9WH2fSyS86bre+x1NYgNo7KBer2wRsTRYoxsi/NdYfK62sGA+/J1sf",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "hello",
+   "iv": "6110c06ccb0766cf",
+   "cipher": "+OK *YRDAbMsHZs+ZzR+e8I3YzQ==",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "aaaaaaa",
+   "iv": "165e3f8ef3155bf6",
+   "cipher": "+OK *Fl4/jvMVW/Z4DugAPPnRdA==",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "aaaaaaaa",
+   "iv": "3d4a01a816d9ad06",
+   "cipher": "+OK *PUoBqBbZrQa7muBJeTMc7w==",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "aaaaaaaaa",
+   "iv": "1849390ba2fc0048",
+   "cipher": "+OK *GEk5C6L8AEid8R45uIJkwT6v7CQ2PuvX",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "iv": "0d55d793551b1b85",
+   "cipher": "+OK *DVXXk1UbG4VvlL8RloPfPYDP8ggdQj7NrUkl7iEXCylnvhyu7Cf2cwgEGrhtoqM5UOm1eFEy2O5P/Vu/e2a/Sr+Wr7wwnInOBTYlWlP0IhfG5KG0YaDqU0bUWVrrKzzBbc7TdAvQ9Nveq+++ZEBqnVynKj64jKwX0F/FQYXTLZhGDt5Sew2stpnWlc5RLyMP",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "héllo wörld ✓ 日本語",
+   "iv": "a47457f9b22dfdb2",
+   "cipher": "+OK *pHRX+bIt/bKf+wT5HPx6FCx2lYNopQE2pNIXSqN9Y3o6nLvsCNMZ3w==",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "iv": "e5f48bbc8db54d39",
+   "cipher": "+OK *5fSLvI21TTnNc8A0DINo5wgzn76dDgMekuvZFaE8bJnIzGndjOVM6Xlfr0U/U5H0nXcA99jhTdPpJe9wweLXg4kZhArhdwWejfdKbz/FC6yj6LzRHRJGUCUtToXQ1k5PTfOU1MhxQEma59kDRVGHc/Kq8oFL106OSYc1wUi+B9hEyDeEv4kwn6SSHscqFlTYCQNdvDuvlmO9p3mUlo4rlN2v2RstfiR1hsoPynUVGTJCDbfDBqTzLWjR56fJoNU5d7B93Cckrj2TpPmMYZNPNvhk2is8RGFpwYZI5jf17K/oTOLIT3lzDEOwxsLkxQ8nx5Pw9cPEqkWiW3GSVEyuo7bhmNmVp7nWh/hXMXn2WdV5r56JpQTrKM2kIZhXH5qnU7OCSDTpkhveIP3WGuzDj3NLR/Gkculk",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "hello",
+   "iv": "e0f11d9b4cce749d",
+   "cipher": "+OK *4PEdm0zOdJ3VG9wHrhyxIw==",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "aaaaaaa",
+   "iv": "ea9e198faa9f0c8b",
+   "cipher": "+OK *6p4Zj6qfDIv/w9QHfftuaw==",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "aaaaaaaa",
+   "iv": "e01c6e89f5e489ae",
+   "cipher": "+OK *4BxuifXkia4PdXErfHuafQ==",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "aaaaaaaaa",
+   "iv": "ce1ad9139f78fa30",
+   "cipher": "+OK *zhrZE594+jD/7mgJy4m9iGFJHf2AICja",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "iv": "4b0a7de02bbe0cdd",
+   "cipher": "+OK *Swp94Cu+DN3C8qr3Lsg7h40JfNFk3SijYsNJ/a6ble0voSMr7cIcmH1hZwLICSdipKYX44WwlzHMFj+MNg9fBoD59Pjsc+yfxvRmxtrOji1C1JmAfrA5bG0oI7odlU0fonyr/gc4rlRJmbxDuj1yWocVlM0BujZDWBvgX3Ln21wUBznCPqOYMu7Pb56yRZhZ",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "héllo wörld ✓ 日本語",
+   "iv": "ac62a9838d78b418",
+   "cipher": "+OK *rGKpg414tBjrptqC0PSskyzyk7zdrjkHG30i4COuse5uc/U7L0ilNg==",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "iv": "ae06dabf0ca381b5",
+   "cipher": "+OK *rgbavwyjgbWRobEhpHb2PAxEwyupRUpzAbvOpBsgvLOilHh9otINTsKwc5P5NV4el+/wQjOF49KS3Rvjmw/emGHDhpxk6/5yIVK+DLdh2zUn1gP50A6b4YM72fTVPOJl9LmG0NAi/d6q73vuFXPM9LDy0OvqGBoKnhfVn76EQr9z87rODHSoUw4sQkXIIH4/ZqyeqSXcYY3KiuxhAPNmOj0dZGlSr7MnJc30AlY7ctsKjqRjvgEuzPnWf1fjZKP8aB4vbdpe/K7pnYRbU8lxefNwBL51hx2mpap5KRunDzfxXeiY6/DN3F0u4QH55+hib7nSwOfwb9VgWGe3bp2ZolK7oZCzF0TFyRCti0CPwbiySQV8KhTUqfSXt37owZ/KgbMhwm8hco6QiTRFDX8ABzBlcrdPx8zu",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "hello",
+   "iv": "5d841f823a522854",
+   "cipher": "+OK *XYQfgjpSKFQSLKaCUheGZA==",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "aaaaaaa",
+   "iv": "ce54412762782d07",
+   "cipher": "+OK *zlRBJ2J4LQdegemC8BzFgg==",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "aaaaaaaa",
+   "iv": "1366f1574f1c3ce1",
+   "cipher": "+OK *E2bxV08cPOG++tK6E/voRA==",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "aaaaaaaaa",
+   "iv": "f4afa87f553b6fcd",
+   "cipher": "+OK *9K+of1U7b80BMln7c9tyjejA4VvqdeEJ",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "iv": "ea1ea863d49e304e",
+   "cipher": "+OK *6h6oY9SeME5Zgi0ZZkqNIf0/NE9Cf0/zwExrwNzj1OHB9X7DopKqG6OBA2FibWasV5NIHg8cWfNYeh0a20/YolG6k9q7vxp+/XKu3VA1MkSLMDlosFamQISTaoVgqL2cnJ6T/vP6eiNxraqHc/HR3hU0YGWr/rw0dkS2k2degGERxJ2jJuvnV5HccIFlNPIy",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "héllo wörld ✓ 日本語",
+   "iv": "aa9fd0add8741999",
+   "cipher": "+OK *qp/Qrdh0GZlCYvOg8sZUq1++8n13TwG5EOzuDXSEegstCJW5/UXaGQ==",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "iv": "7af6827c78bfa667",
+   "cipher": "+OK *evaCfHi/pmdM3AL5jOyUgR8XqKo5yRf5szAMd2zgr77+ToHfh2ah/S5IKOc7DLxpndVBnTlMC/760YdtB8qTvaB4OC20Xxz4heM8gAvfTfX//aMJnwWkFmtSf8V74oT54ppDvmGcVaa45gitGchj5VHK8P+mszSjT8HBnalSR6tzwADq/cfH6KXr2RLuXZ+8NR+/KaFR2rPv+alk2igYwFJbjVqhY8n3WRj4Gd2U0VScahpsvr0TGkpZ07m7lMXhFg7zGm6qWiC/7Fijn2WAlYlMknl/4QVfwCXPvyT/M7xGls+RyAqkxSTS9Km3I/Hl2CVTSNwM5nvztRB3khDfzrBresitsZN9MCiO8t1UIapQLNnco+xrnWgZxUBkloN5ARTCNwikYWF/IMGkr9hJ/qTqaeo5yRBW",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "hello",
+   "iv": "2ce7956dfc7fb845",
+   "cipher": "+OK *LOeVbfx/uEUZBe9dNpb1DQ==",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "aaaaaaa",
+   "iv": "2808b3fe5aad424b",
+   "cipher": "+OK *KAiz/lqtQksybg/LJu2XYQ==",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "aaaaaaaa",
+   "iv": "55bb65d5c53fc802",
+   "cipher": "+OK *Vbtl1cU/yAIoYH8U1Xtw1A==",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "aaaaaaaaa",
+   "iv": "cd36fdeadf0d2420",
+   "cipher": "+OK *zTb96t8NJCA9jmwReNNIRLlxKfw/7VmQ",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "iv": "7b2860c15a6c4e72",
+   "cipher": "+OK *eyhgwVpsTnLLl269agqR4vHnlBKxxuvt4puRHouG4tgxBNf1Nk6PGm9KAe5oROyN5OMdP3fxpEpU9FAWeAPS3wk2DIpL+ZJLg7do9A4+OmKHCMFkqOYt6eC/DHjSLEBt7SF3o3oRubYcm4fJSg66Ij09P3R0jxwcdvvB4UlwLqYMlZkk38RFSEqI2oEJEZ8h",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "héllo wörld ✓ 日本語",
+   "iv": "f43461e052857db4",
+   "cipher": "+OK *9DRh4FKFfbTAhoETsMW5NSDwVTL+i2MgXYJsdLATt1Ws/77X5Ypieg==",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "iv": "871d27c403aa56e1",
+   "cipher": "+OK *hx0nxAOqVuEhX9T54ADkQzAlxWnHQnSyWUS/xsYioZHyxmCPax2niPkLtBIQ562xNEyzI1k2MfsXiUjc6QhkXYVUm5mSGudnRi640GjQxUh1txYtTxr9RG41DfdlIInUYKzZ1YAi2/PIsHUEgIstd8n4f82zxkW8G65j/SJMqkP5rFtXhXwXbZvr6c3kdNUy+gpUSZJvxH16EfRyx6c1U2NprU4uXGoE55iWA98F+vOdWubnIUtEi6Hi/4VfTtiSkKsebTzf8sOQZt65/fjiWKIH20uPKStbAS5r5KvhksdnRSIpFYGh3mCPf/jVfb7LnrumWhC+ZbZOGp9kXl4c19nIjquVyMJ1f7K6C279z8U3vUXydjs+JApY6ixAAKLeMNabKYENq/4U3X/Y6brGugKOcR0d4I7m",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "hello",
+   "iv": "8d93c37c97dc6d1f",
+   "cipher": "+OK *jZPDfJfcbR/sIZe49tWDRQ==",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "aaaaaaa",
+   "iv": "148999375acc2f49",
+   "cipher": "+OK *FImZN1rML0lkRRCQcOTJmQ==",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "aaaaaaaa",
+   "iv": "9375e4abc2d7d089",
+   "cipher": "+OK *k3Xkq8LX0ImXu2TeICl9bA==",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "aaaaaaaaa",
+   "iv": "89545232ba27d8a3",
+   "cipher": "+OK *iVRSMron2KM60OOsS3d1mqraM4A1rNSu",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "iv": "29a88db590246781",
+   "cipher": "+OK *KaiNtZAkZ4GFAW/tYs5Svt+mCtrTnSMgWRYKBcza5EkCJowSxAUZ1YygA959Oxrc+MTR8VVqyMgFeLGaoK5DlDvD2QHYqj4alh95CuoFGIZbXBEBEj14V+SgL7hwgXI31lTfjXB0LsSKA8EgicjUQThjcibay0GolMacFTkYOFXIOGYKuQkv7SQ5A6uWeRm1",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "héllo wörld ✓ 日本語",
+   "iv": "9d31447deb5e35a6",
+   "cipher": "+OK *nTFEfeteNaY24nTse7c9uoFnk8khfxtA2vxl8eimJel0cwwtuK7U9w==",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "iv": "fce91019a498dfc7",
+   "cipher": "+OK */OkQGaSY38eukT5i5bzafnox2uzOHQw/vEgt9dvipT+E8BNx000wY6kwG/czhOZ92e5raeLjwpBI56SCYT3hm4gsSe9SfZiuRAydeWkHBLYXJi18vOfMi0u7RDr195xU+78XAfNsrFfS6/eSPg/ljUeBwguM37cbDZNkyOZhdRpNwv0pz8HAZMEQH5GXSploNjU+RcuB+xJqthl+i3U6nI0mzrPpYHMiTpR5pOxLzxvwCHPQtYTbHxfv65+CBMjuMHHt2CXqDlpz2HRolpIycFnjhzfrYn410kSwx0eA59jC39g9//cAbBA8jP694mdHGNxNZxbLYWkLXaCaoMlO1uZV54bT5hzgSN9jan4LgSMlplb1OK5h1y3K2MzNBpOkS6l+JwC11/PuueT+3/7KCpnx5gigxZN8",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "plain": "hello",
+   "iv": "c918df1543512a7f",
+   "cipher": "+OK *yRjfFUNRKn85MEjiH/xTXA==",
+   "decrypted": "hello",
+   "broken": false
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "plain": "aaaaaaa",
+   "iv": "632060d62598e970",
+   "cipher": "+OK *YyBg1iWY6XDfgLSC0j5oXQ==",
+   "decrypted": "aaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "plain": "aaaaaaaa",
+   "iv": "7e533c9c9f912197",
+   "cipher": "+OK *flM8nJ+RIZfpdK6yvdsJ0Q==",
+   "decrypted": "aaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "plain": "aaaaaaaaa",
+   "iv": "c76cf2530efa17a2",
+   "cipher": "+OK *x2zyUw76F6K7kX2ftioRm0MTSnALPhBE",
+   "decrypted": "aaaaaaaaa",
+   "broken": false
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "plain": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "iv": "c0393d3ad6dcc882",
+   "cipher": "+OK *wDk9OtbcyIJyB41Ls+XLw2wdy7dxaYliiruAgSJA1aPPJkBu/QjwkfH0qFGxEUvy8GbjQrZ3JVBrX/GQOB/FWzgWYwhB9fUYGdxTWFTh6lHBSdeURSX4LHOJr2vBjFe2axwb+j0Kdv86NBWsj032kwib+I+ygDJO5svnTQi9aejkp5eCF6qhFeQfT3DR/r9Z",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog ",
+   "broken": false
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "plain": "héllo wörld ✓ 日本語",
+   "iv": "c16d26fc7f99fe4b",
+   "cipher": "+OK *wW0m/H+Z/kv8N9HJGQaw2vBqKpq24tCJFgB7e5bKoCP3e/kDixpm3A==",
+   "decrypted": "héllo wörld ✓ 日本語",
+   "broken": false
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "plain": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "iv": "a8a309dd5d21184c",
+   "cipher": "+OK *qKMJ3V0hGEy/FnfP1iOKy+kO923071UAIPCQGs/TVYSw3Hz3x9o45fp4PGGnfxN2PkxJL6WR7455refm6q4WLxH78J5pQwjkkNbdCbPiIBA3RXNTSehPDFVZ3J9pwjKujm33I9SQwQOq/j5I+WEulZayQod3j6udI/2RihbDSu1vx11MaVVfB9WgOmWT+jKPUYDhLsakk9moKMLWxzPR5qBiowk/4Y6SM37LzUicXCxo+BhU57yfm5ZkuVBjLJJJArTNlj/tEPqFrEbu+mgA+mD6jn70FbnD0lsdX8fTwzjNV6wRTXka6VdOGSX9zusJiw4T7LiMp31Ak4mdXoYWtQOgRHh5NWRgrWRY/tHwhAp3st1v34tjCMXH0tInouB8e1e6rQeT7yrztrKiOakMl1S+Q5SQgUnk",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  }
+ ],
+ "ecb_truncated": [
+  {
+   "key": "k",
+   "cipher": "+OK 4a/wG0O/nTe07bv7z/DJPqt01jPfQ0vbtWj/LQ27w.POdmo1gbyK8/FPh3U1sz6WC0m65Wm1WC7gF1LyJyA.n41L0/TtnVQ/P5m0S/V1.jx.X2IdP0l7P1Y.Mq9ht1F/FWU14a/wG0O/nTe07bv7z/DJPqt01jPfQ0vbtWj/LQ27w.POdmo1gbyK8/FPh3U1rbVYS/8",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": false
+  },
+  {
+   "key": "k",
+   "cipher": "+OK 4a/wG0O/nTe07bv7z/DJPqt01jPfQ0vbtWj/LQ27w.POdmo1gbyK8/FPh3U1sz6WC0m65Wm1WC7gF1LyJyA.n41L0/TtnVQ/P5m0S/V1.jx.X2IdP0l7P1Y.Mq9ht1F/FWU14a/wG0O/nTe07bv7z/DJPqt01jPfQ0vbtWj/LQ27w.POdmo1gbyK8/FPh3U",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over t",
+   "broken": false
+  },
+  {
+   "key": "k",
+   "cipher": "+OK lOFCo1477nY1faEcv/lF3Kv1SmlLW0Sh6sV0bxWfY.L",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": false
+  },
+  {
+   "key": "k",
+   "cipher": "+OK lOFCo1477nY1faEcv/lF3Kv1SmlLW0Sh6sV",
+   "decrypted": "héllo wörld ",
+   "broken": false
+  },
+  {
+   "key": "k",
+   "cipher": "+OK /WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r.c.xcF1.",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "k",
+   "cipher": "+OK /WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r./WyvC1loZ4r",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "cipher": "+OK Mi0hD0NMREy0cBemq18k9Si0BRSeU1KJPbd.ggX2Q1G2TFN0OrMJS1eSS4I1.d5ZI.yUwGf0QpaaS.oZ3pu1AaW8f.9IK8B1RVLps1I8tlL.4QLrC18fo.e/X8M9j1FBtQ01Mi0hD0NMREy0cBemq18k9Si0BRSeU1KJPbd.ggX2Q1G2TFN0OrMJS1eSS4I10iD4C0G",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "cipher": "+OK Mi0hD0NMREy0cBemq18k9Si0BRSeU1KJPbd.ggX2Q1G2TFN0OrMJS1eSS4I1.d5ZI.yUwGf0QpaaS.oZ3pu1AaW8f.9IK8B1RVLps1I8tlL.4QLrC18fo.e/X8M9j1FBtQ01Mi0hD0NMREy0cBemq18k9Si0BRSeU1KJPbd.ggX2Q1G2TFN0OrMJS1eSS4I",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over t",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "cipher": "+OK 0dsJY0r.WaT/HQ7Kc/8qRTq/q5Dc00GwgPy.1p9EO0e",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "cipher": "+OK 0dsJY0r.WaT/HQ7Kc/8qRTq/q5Dc00GwgPy",
+   "decrypted": "héllo wörld ",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "cipher": "+OK u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..hyc3z.t",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "8bytekey",
+   "cipher": "+OK u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K..u7L9M1zE7K.",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "cipher": "+OK d8ILd16qeNp.oXSK6/WjnvC/1DDxX/yfTka11Ruig.7otCZ1g2UsA.6HDHJ.Q4KlR.P1Dhu.VneQo0OcZk40mYK0J0XkWxA0Isz3p/eWvVw1BnrZo1So.C8/R8QpJ1hfGQQ0d8ILd16qeNp.oXSK6/WjnvC/1DDxX/yfTka11Ruig.7otCZ1g2UsA.6HDHJ.088ga1X",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "cipher": "+OK d8ILd16qeNp.oXSK6/WjnvC/1DDxX/yfTka11Ruig.7otCZ1g2UsA.6HDHJ.Q4KlR.P1Dhu.VneQo0OcZk40mYK0J0XkWxA0Isz3p/eWvVw1BnrZo1So.C8/R8QpJ1hfGQQ0d8ILd16qeNp.oXSK6/WjnvC/1DDxX/yfTka11Ruig.7otCZ1g2UsA.6HDHJ",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over t",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "cipher": "+OK NCTL//QDWkR0Jvck0/6Flbz0g56A6/OAvXF.YLIFA/O",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "cipher": "+OK NCTL//QDWkR0Jvck0/6Flbz0g56A6/OAvXF",
+   "decrypted": "héllo wörld ",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "cipher": "+OK kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0HyruE1Y",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "cipher": "+OK kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp0kLB9c1vW/qp",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "cipher": "+OK .lH1K/PpI/8/RwjNd/kEqEJ1SI6.50miFf4/lQi/I1pZIUr.V5XxO/BdDlL/X76DH.l2oyr/K4OP61NXYZb.Vs672.F8ZOF18zhSe1bRNgV/qttYm1U7HNL0piCdz1wMyiE..lH1K/PpI/8/RwjNd/kEqEJ1SI6.50miFf4/lQi/I1pZIUr.V5XxO/BdDlL/GfQkd.2",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "cipher": "+OK .lH1K/PpI/8/RwjNd/kEqEJ1SI6.50miFf4/lQi/I1pZIUr.V5XxO/BdDlL/X76DH.l2oyr/K4OP61NXYZb.Vs672.F8ZOF18zhSe1bRNgV/qttYm1U7HNL0piCdz1wMyiE..lH1K/PpI/8/RwjNd/kEqEJ1SI6.50miFf4/lQi/I1pZIUr.V5XxO/BdDlL",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over t",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "cipher": "+OK H.teN/.C9Cn/sWAll1dQ6/T.MxY27.6AflN1MQu2M0C",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "cipher": "+OK H.teN/.C9Cn/sWAll1dQ6/T.MxY27.6AflN",
+   "decrypted": "héllo wörld ",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "cipher": "+OK fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/FrzGl0M",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "cipher": "+OK fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h/fDB.c/hLw6h",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "cipher": "+OK NYqko1J1Dri1bTpBx1S7gfs1qtg.H0J7n2Z10J.aS.hXxYT1vfJWj1CC43F1qMDBc0APVoR1xjYwZ0jljbQ.114t5/JYIDh1xkEnG1Lp7Lt.jENw//Hz/Cd0FBMbC0.jif/1NYqko1J1Dri1bTpBx1S7gfs1qtg.H0J7n2Z10J.aS.hXxYT1vfJWj1CC43F1of964.o",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "cipher": "+OK NYqko1J1Dri1bTpBx1S7gfs1qtg.H0J7n2Z10J.aS.hXxYT1vfJWj1CC43F1qMDBc0APVoR1xjYwZ0jljbQ.114t5/JYIDh1xkEnG1Lp7Lt.jENw//Hz/Cd0FBMbC0.jif/1NYqko1J1Dri1bTpBx1S7gfs1qtg.H0J7n2Z10J.aS.hXxYT1vfJWj1CC43F",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over t",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "cipher": "+OK p3AWT0VHYTH/mhLR0/CCJle.gWF7Y0NBbHA.eOH/m/s",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "cipher": "+OK p3AWT0VHYTH/mhLR0/CCJle.gWF7Y0NBbHA",
+   "decrypted": "héllo wörld ",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "cipher": "+OK cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE15j2VE0Y",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "cipher": "+OK cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE1cZ0LG0/BrxE",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cipher": "+OK fKofv/vS4oa1IwUG7./R6So13ErdB/XP4ME0nCELH.x1ltA031uJb.j3Wf5/M7bN30W7lTb0crIjg16fYy30xAeIE0DO3sV/o8X5a.8.J/c/lHfWC1j//cL/KTadK.pjcB81fKofv/vS4oa1IwUG7./R6So13ErdB/XP4ME0nCELH.x1ltA031uJb.j3Wf5/iHBTF1b",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cipher": "+OK fKofv/vS4oa1IwUG7./R6So13ErdB/XP4ME0nCELH.x1ltA031uJb.j3Wf5/M7bN30W7lTb0crIjg16fYy30xAeIE0DO3sV/o8X5a.8.J/c/lHfWC1j//cL/KTadK.pjcB81fKofv/vS4oa1IwUG7./R6So13ErdB/XP4ME0nCELH.x1ltA031uJb.j3Wf5",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over t",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cipher": "+OK P4gsJ..KrMZ/nGm6I.wYJ6l..K4CW.eHa2U0xl/Bd0R",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cipher": "+OK P4gsJ..KrMZ/nGm6I.wYJ6l..K4CW.eHa2U",
+   "decrypted": "héllo wörld ",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cipher": "+OK 1ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM1QFqPJ/e",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cipher": "+OK 1ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM11ruCK0zZQaM",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "cipher": "+OK UBhwu01kJS1008IJb0.n8vw1Uucjg.97ZCQ.v7ZUA1b2y06/nbNr10fWl260KUJUl/zu6A1/mvLhc0fE/vo08VrWl0jxAhY/2942w/iqnEW.OEMco.El7fW1tEkiR/1FnSg1UBhwu01kJS1008IJb0.n8vw1Uucjg.97ZCQ.v7ZUA1b2y06/nbNr10fWl260UIaDw01",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "cipher": "+OK UBhwu01kJS1008IJb0.n8vw1Uucjg.97ZCQ.v7ZUA1b2y06/nbNr10fWl260KUJUl/zu6A1/mvLhc0fE/vo08VrWl0jxAhY/2942w/iqnEW.OEMco.El7fW1tEkiR/1FnSg1UBhwu01kJS1008IJb0.n8vw1Uucjg.97ZCQ.v7ZUA1b2y06/nbNr10fWl26",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over t",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "cipher": "+OK oQjUF/q5Bau/RCXAJ0IWAJF0GL/gB.Q6PQq0HhQ9Q0T",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "cipher": "+OK oQjUF/q5Bau/RCXAJ0IWAJF0GL/gB.Q6PQq",
+   "decrypted": "héllo wörld ",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "cipher": "+OK BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/xtGWO1b",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "cipher": "+OK BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF/BOle905u3lF",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "cipher": "+OK W3Osg1mmuWC.HZx8q1bsVbf16WuXO/tMdoL0o.jH4/NFH3U0vBA.V/9OjnG/JwJvB1/GG7L15enIh1jv77l0y0IRk1zLBu./Z3pas1VjYQg0ZyVSL.P.R4p0T8PPb1JOTDn1W3Osg1mmuWC.HZx8q1bsVbf16WuXO/tMdoL0o.jH4/NFH3U0vBA.V/9OjnG/x6tPf/D",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "cipher": "+OK W3Osg1mmuWC.HZx8q1bsVbf16WuXO/tMdoL0o.jH4/NFH3U0vBA.V/9OjnG/JwJvB1/GG7L15enIh1jv77l0y0IRk1zLBu./Z3pas1VjYQg0ZyVSL.P.R4p0T8PPb1JOTDn1W3Osg1mmuWC.HZx8q1bsVbf16WuXO/tMdoL0o.jH4/NFH3U0vBA.V/9OjnG",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over t",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "cipher": "+OK XQmYP0UPRey.9Njkw1rPg7E.imPLA.XQG4K1nuTMl.p",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "cipher": "+OK XQmYP0UPRey.9Njkw1rPg7E.imPLA.XQG4K",
+   "decrypted": "héllo wörld ",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "cipher": "+OK YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.2NFUE0m",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  },
+  {
+   "key": "ключ-ünïcode-✓",
+   "cipher": "+OK YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ.YRK1810eqVZ",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": false
+  }
+ ],
+ "cbc_truncated": [
+  {
+   "key": "cbc:8bytekey",
+   "cipher": "+OK *a2nYTQ1SsIg3GCia4t7ihJFjnyqkeksTXRNdCeH+SqNtuO1ru7NafqyyCO+Cyxbu6qmXMfVh6IxJ9Si7t9lNmky5gU0ViiCqJmg3EQMHovG3KPKMJJ1N8B1LQYdVW41ABCSIxY3HD4uZyMGA7+KLR7n4qFmERwtjgyqMigasFAoXmffJI/NoJvBca14GG",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:8bytekey",
+   "cipher": "+OK *a2nYTQ1SsIg3GCia4t7ihJFjnyqkeksTXRNdCeH+SqNtuO1ru7NafqyyCO+Cyxbu6qmXMfVh6IxJ9Si7t9lNmky5gU0ViiCqJmg3EQMHovG3KPKMJJ1N8B1LQYdVW41ABCSIxY3HD4uZyMGA7+KLR7n4qFmERwtjgyqMigasFAoXmffJI/NoJvB",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": true
+  },
+  {
+   "key": "cbc:8bytekey",
+   "cipher": "+OK *wH2NiZKCrV3DQMJtscCxWsonLmLp+cYcKpzEq8b7/JkjsgX6poo+N",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:8bytekey",
+   "cipher": "+OK *wH2NiZKCrV3DQMJtscCxWsonLmLp+cYcKpzEq8b7/JkjsgX",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": true
+  },
+  {
+   "key": "cbc:8bytekey",
+   "cipher": "+OK *Y6HmRhXwV9M8FdBf5oYkEFMWHqkjptNxOiuf5iE149sUxOQ07VgbAIpwOCsBeDlCKaCcaCo2tX9aSjZig6BB6Pwey9HBIf+X0vLq6NfuxmcPNqtLPjAdJ33t3Zt/Y08s+W3Rgu6hVjz4kXi2D3ykFwY1R1wFx9wRCyJAOe6KcM+RxHv00MM1nrTOw/ItGTFlYhs0aHQdyouAsNAqN4IQ5OcVMzTcIGW3aCsfgBrMC+T+QDGmKdZ6yWvd70CR9FMfsZIY8F5WAEVAs9WiQcGlTVnDCXQdHyGteZKMgwT90o0PqoPY12YgHfMEVsPnUIpUpRJ+S4XsYJRiec4/s9/8CJCHhUDoAWhNtZPU0zY6De9WH2fSyS86bre+x1NYgNo7KBer2wRsTRYoxsi/NdYfK62sGA+/J",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:8bytekey",
+   "cipher": "+OK *Y6HmRhXwV9M8FdBf5oYkEFMWHqkjptNxOiuf5iE149sUxOQ07VgbAIpwOCsBeDlCKaCcaCo2tX9aSjZig6BB6Pwey9HBIf+X0vLq6NfuxmcPNqtLPjAdJ33t3Zt/Y08s+W3Rgu6hVjz4kXi2D3ykFwY1R1wFx9wRCyJAOe6KcM+RxHv00MM1nrTOw/ItGTFlYhs0aHQdyouAsNAqN4IQ5OcVMzTcIGW3aCsfgBrMC+T+QDGmKdZ6yWvd70CR9FMfsZIY8F5WAEVAs9WiQcGlTVnDCXQdHyGteZKMgwT90o0PqoPY12YgHfMEVsPnUIpUpRJ+S4XsYJRiec4/s9/8CJCHhUDoAWhNtZPU0zY6De9WH2fSyS86bre+x1NYgNo7KBer2wRsTRYoxsi/NdYfK62",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": true
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "cipher": "+OK *DVXXk1UbG4VvlL8RloPfPYDP8ggdQj7NrUkl7iEXCylnvhyu7Cf2cwgEGrhtoqM5UOm1eFEy2O5P/Vu/e2a/Sr+Wr7wwnInOBTYlWlP0IhfG5KG0YaDqU0bUWVrrKzzBbc7TdAvQ9Nveq+++ZEBqnVynKj64jKwX0F/FQYXTLZhGDt5Sew2stpnWlc5RL",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "cipher": "+OK *DVXXk1UbG4VvlL8RloPfPYDP8ggdQj7NrUkl7iEXCylnvhyu7Cf2cwgEGrhtoqM5UOm1eFEy2O5P/Vu/e2a/Sr+Wr7wwnInOBTYlWlP0IhfG5KG0YaDqU0bUWVrrKzzBbc7TdAvQ9Nveq+++ZEBqnVynKj64jKwX0F/FQYXTLZhGDt5Sew2stpn",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": true
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "cipher": "+OK *pHRX+bIt/bKf+wT5HPx6FCx2lYNopQE2pNIXSqN9Y3o6nLvsCNMZ3",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "cipher": "+OK *pHRX+bIt/bKf+wT5HPx6FCx2lYNopQE2pNIXSqN9Y3o6nLv",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": true
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "cipher": "+OK *5fSLvI21TTnNc8A0DINo5wgzn76dDgMekuvZFaE8bJnIzGndjOVM6Xlfr0U/U5H0nXcA99jhTdPpJe9wweLXg4kZhArhdwWejfdKbz/FC6yj6LzRHRJGUCUtToXQ1k5PTfOU1MhxQEma59kDRVGHc/Kq8oFL106OSYc1wUi+B9hEyDeEv4kwn6SSHscqFlTYCQNdvDuvlmO9p3mUlo4rlN2v2RstfiR1hsoPynUVGTJCDbfDBqTzLWjR56fJoNU5d7B93Cckrj2TpPmMYZNPNvhk2is8RGFpwYZI5jf17K/oTOLIT3lzDEOwxsLkxQ8nx5Pw9cPEqkWiW3GSVEyuo7bhmNmVp7nWh/hXMXn2WdV5r56JpQTrKM2kIZhXH5qnU7OCSDTpkhveIP3WGuzDj3NLR/Gkc",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "cipher": "+OK *5fSLvI21TTnNc8A0DINo5wgzn76dDgMekuvZFaE8bJnIzGndjOVM6Xlfr0U/U5H0nXcA99jhTdPpJe9wweLXg4kZhArhdwWejfdKbz/FC6yj6LzRHRJGUCUtToXQ1k5PTfOU1MhxQEma59kDRVGHc/Kq8oFL106OSYc1wUi+B9hEyDeEv4kwn6SSHscqFlTYCQNdvDuvlmO9p3mUlo4rlN2v2RstfiR1hsoPynUVGTJCDbfDBqTzLWjR56fJoNU5d7B93Cckrj2TpPmMYZNPNvhk2is8RGFpwYZI5jf17K/oTOLIT3lzDEOwxsLkxQ8nx5Pw9cPEqkWiW3GSVEyuo7bhmNmVp7nWh/hXMXn2WdV5r56JpQTrKM2kIZhXH5qnU7OCSDTpkhveIP3WGuzDj3N",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": true
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "cipher": "+OK *Swp94Cu+DN3C8qr3Lsg7h40JfNFk3SijYsNJ/a6ble0voSMr7cIcmH1hZwLICSdipKYX44WwlzHMFj+MNg9fBoD59Pjsc+yfxvRmxtrOji1C1JmAfrA5bG0oI7odlU0fonyr/gc4rlRJmbxDuj1yWocVlM0BujZDWBvgX3Ln21wUBznCPqOYMu7Pb56yR",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "cipher": "+OK *Swp94Cu+DN3C8qr3Lsg7h40JfNFk3SijYsNJ/a6ble0voSMr7cIcmH1hZwLICSdipKYX44WwlzHMFj+MNg9fBoD59Pjsc+yfxvRmxtrOji1C1JmAfrA5bG0oI7odlU0fonyr/gc4rlRJmbxDuj1yWocVlM0BujZDWBvgX3Ln21wUBznCPqOYMu7",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": true
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "cipher": "+OK *rGKpg414tBjrptqC0PSskyzyk7zdrjkHG30i4COuse5uc/U7L0ilN",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "cipher": "+OK *rGKpg414tBjrptqC0PSskyzyk7zdrjkHG30i4COuse5uc/U",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": true
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "cipher": "+OK *rgbavwyjgbWRobEhpHb2PAxEwyupRUpzAbvOpBsgvLOilHh9otINTsKwc5P5NV4el+/wQjOF49KS3Rvjmw/emGHDhpxk6/5yIVK+DLdh2zUn1gP50A6b4YM72fTVPOJl9LmG0NAi/d6q73vuFXPM9LDy0OvqGBoKnhfVn76EQr9z87rODHSoUw4sQkXIIH4/ZqyeqSXcYY3KiuxhAPNmOj0dZGlSr7MnJc30AlY7ctsKjqRjvgEuzPnWf1fjZKP8aB4vbdpe/K7pnYRbU8lxefNwBL51hx2mpap5KRunDzfxXeiY6/DN3F0u4QH55+hib7nSwOfwb9VgWGe3bp2ZolK7oZCzF0TFyRCti0CPwbiySQV8KhTUqfSXt37owZ/KgbMhwm8hco6QiTRFDX8ABzBlcrdPx",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRST",
+   "cipher": "+OK *rgbavwyjgbWRobEhpHb2PAxEwyupRUpzAbvOpBsgvLOilHh9otINTsKwc5P5NV4el+/wQjOF49KS3Rvjmw/emGHDhpxk6/5yIVK+DLdh2zUn1gP50A6b4YM72fTVPOJl9LmG0NAi/d6q73vuFXPM9LDy0OvqGBoKnhfVn76EQr9z87rODHSoUw4sQkXIIH4/ZqyeqSXcYY3KiuxhAPNmOj0dZGlSr7MnJc30AlY7ctsKjqRjvgEuzPnWf1fjZKP8aB4vbdpe/K7pnYRbU8lxefNwBL51hx2mpap5KRunDzfxXeiY6/DN3F0u4QH55+hib7nSwOfwb9VgWGe3bp2ZolK7oZCzF0TFyRCti0CPwbiySQV8KhTUqfSXt37owZ/KgbMhwm8hco6QiTRFDX8ABzB",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": true
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "cipher": "+OK *6h6oY9SeME5Zgi0ZZkqNIf0/NE9Cf0/zwExrwNzj1OHB9X7DopKqG6OBA2FibWasV5NIHg8cWfNYeh0a20/YolG6k9q7vxp+/XKu3VA1MkSLMDlosFamQISTaoVgqL2cnJ6T/vP6eiNxraqHc/HR3hU0YGWr/rw0dkS2k2degGERxJ2jJuvnV5HccIFlN",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "cipher": "+OK *6h6oY9SeME5Zgi0ZZkqNIf0/NE9Cf0/zwExrwNzj1OHB9X7DopKqG6OBA2FibWasV5NIHg8cWfNYeh0a20/YolG6k9q7vxp+/XKu3VA1MkSLMDlosFamQISTaoVgqL2cnJ6T/vP6eiNxraqHc/HR3hU0YGWr/rw0dkS2k2degGERxJ2jJuvnV5H",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": true
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "cipher": "+OK *qp/Qrdh0GZlCYvOg8sZUq1++8n13TwG5EOzuDXSEegstCJW5/UXaG",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "cipher": "+OK *qp/Qrdh0GZlCYvOg8sZUq1++8n13TwG5EOzuDXSEegstCJW",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": true
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "cipher": "+OK *evaCfHi/pmdM3AL5jOyUgR8XqKo5yRf5szAMd2zgr77+ToHfh2ah/S5IKOc7DLxpndVBnTlMC/760YdtB8qTvaB4OC20Xxz4heM8gAvfTfX//aMJnwWkFmtSf8V74oT54ppDvmGcVaa45gitGchj5VHK8P+mszSjT8HBnalSR6tzwADq/cfH6KXr2RLuXZ+8NR+/KaFR2rPv+alk2igYwFJbjVqhY8n3WRj4Gd2U0VScahpsvr0TGkpZ07m7lMXhFg7zGm6qWiC/7Fijn2WAlYlMknl/4QVfwCXPvyT/M7xGls+RyAqkxSTS9Km3I/Hl2CVTSNwM5nvztRB3khDfzrBresitsZN9MCiO8t1UIapQLNnco+xrnWgZxUBkloN5ARTCNwikYWF/IMGkr9hJ/qTqaeo5y",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU",
+   "cipher": "+OK *evaCfHi/pmdM3AL5jOyUgR8XqKo5yRf5szAMd2zgr77+ToHfh2ah/S5IKOc7DLxpndVBnTlMC/760YdtB8qTvaB4OC20Xxz4heM8gAvfTfX//aMJnwWkFmtSf8V74oT54ppDvmGcVaa45gitGchj5VHK8P+mszSjT8HBnalSR6tzwADq/cfH6KXr2RLuXZ+8NR+/KaFR2rPv+alk2igYwFJbjVqhY8n3WRj4Gd2U0VScahpsvr0TGkpZ07m7lMXhFg7zGm6qWiC/7Fijn2WAlYlMknl/4QVfwCXPvyT/M7xGls+RyAqkxSTS9Km3I/Hl2CVTSNwM5nvztRB3khDfzrBresitsZN9MCiO8t1UIapQLNnco+xrnWgZxUBkloN5ARTCNwikYWF/IMGkr9hJ/qT",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": true
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cipher": "+OK *eyhgwVpsTnLLl269agqR4vHnlBKxxuvt4puRHouG4tgxBNf1Nk6PGm9KAe5oROyN5OMdP3fxpEpU9FAWeAPS3wk2DIpL+ZJLg7do9A4+OmKHCMFkqOYt6eC/DHjSLEBt7SF3o3oRubYcm4fJSg66Ij09P3R0jxwcdvvB4UlwLqYMlZkk38RFSEqI2oEJE",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cipher": "+OK *eyhgwVpsTnLLl269agqR4vHnlBKxxuvt4puRHouG4tgxBNf1Nk6PGm9KAe5oROyN5OMdP3fxpEpU9FAWeAPS3wk2DIpL+ZJLg7do9A4+OmKHCMFkqOYt6eC/DHjSLEBt7SF3o3oRubYcm4fJSg66Ij09P3R0jxwcdvvB4UlwLqYMlZkk38RFSEq",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": true
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cipher": "+OK *9DRh4FKFfbTAhoETsMW5NSDwVTL+i2MgXYJsdLATt1Ws/77X5Ypie",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cipher": "+OK *9DRh4FKFfbTAhoETsMW5NSDwVTL+i2MgXYJsdLATt1Ws/77",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": true
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cipher": "+OK *hx0nxAOqVuEhX9T54ADkQzAlxWnHQnSyWUS/xsYioZHyxmCPax2niPkLtBIQ562xNEyzI1k2MfsXiUjc6QhkXYVUm5mSGudnRi640GjQxUh1txYtTxr9RG41DfdlIInUYKzZ1YAi2/PIsHUEgIstd8n4f82zxkW8G65j/SJMqkP5rFtXhXwXbZvr6c3kdNUy+gpUSZJvxH16EfRyx6c1U2NprU4uXGoE55iWA98F+vOdWubnIUtEi6Hi/4VfTtiSkKsebTzf8sOQZt65/fjiWKIH20uPKStbAS5r5KvhksdnRSIpFYGh3mCPf/jVfb7LnrumWhC+ZbZOGp9kXl4c19nIjquVyMJ1f7K6C279z8U3vUXydjs+JApY6ixAAKLeMNabKYENq/4U3X/Y6brGugKOcR0d4",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "cipher": "+OK *hx0nxAOqVuEhX9T54ADkQzAlxWnHQnSyWUS/xsYioZHyxmCPax2niPkLtBIQ562xNEyzI1k2MfsXiUjc6QhkXYVUm5mSGudnRi640GjQxUh1txYtTxr9RG41DfdlIInUYKzZ1YAi2/PIsHUEgIstd8n4f82zxkW8G65j/SJMqkP5rFtXhXwXbZvr6c3kdNUy+gpUSZJvxH16EfRyx6c1U2NprU4uXGoE55iWA98F+vOdWubnIUtEi6Hi/4VfTtiSkKsebTzf8sOQZt65/fjiWKIH20uPKStbAS5r5KvhksdnRSIpFYGh3mCPf/jVfb7LnrumWhC+ZbZOGp9kXl4c19nIjquVyMJ1f7K6C279z8U3vUXydjs+JApY6ixAAKLeMNabKYENq/4U3X/Y6brGugK",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": true
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "cipher": "+OK *KaiNtZAkZ4GFAW/tYs5Svt+mCtrTnSMgWRYKBcza5EkCJowSxAUZ1YygA959Oxrc+MTR8VVqyMgFeLGaoK5DlDvD2QHYqj4alh95CuoFGIZbXBEBEj14V+SgL7hwgXI31lTfjXB0LsSKA8EgicjUQThjcibay0GolMacFTkYOFXIOGYKuQkv7SQ5A6uWe",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "cipher": "+OK *KaiNtZAkZ4GFAW/tYs5Svt+mCtrTnSMgWRYKBcza5EkCJowSxAUZ1YygA959Oxrc+MTR8VVqyMgFeLGaoK5DlDvD2QHYqj4alh95CuoFGIZbXBEBEj14V+SgL7hwgXI31lTfjXB0LsSKA8EgicjUQThjcibay0GolMacFTkYOFXIOGYKuQkv7SQ",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": true
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "cipher": "+OK *nTFEfeteNaY24nTse7c9uoFnk8khfxtA2vxl8eimJel0cwwtuK7U9",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "cipher": "+OK *nTFEfeteNaY24nTse7c9uoFnk8khfxtA2vxl8eimJel0cww",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": true
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "cipher": "+OK */OkQGaSY38eukT5i5bzafnox2uzOHQw/vEgt9dvipT+E8BNx000wY6kwG/czhOZ92e5raeLjwpBI56SCYT3hm4gsSe9SfZiuRAydeWkHBLYXJi18vOfMi0u7RDr195xU+78XAfNsrFfS6/eSPg/ljUeBwguM37cbDZNkyOZhdRpNwv0pz8HAZMEQH5GXSploNjU+RcuB+xJqthl+i3U6nI0mzrPpYHMiTpR5pOxLzxvwCHPQtYTbHxfv65+CBMjuMHHt2CXqDlpz2HRolpIycFnjhzfrYn410kSwx0eA59jC39g9//cAbBA8jP694mdHGNxNZxbLYWkLXaCaoMlO1uZV54bT5hzgSN9jan4LgSMlplb1OK5h1y3K2MzNBpOkS6l+JwC11/PuueT+3/7KCpnx5gigx",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-longkey-",
+   "cipher": "+OK */OkQGaSY38eukT5i5bzafnox2uzOHQw/vEgt9dvipT+E8BNx000wY6kwG/czhOZ92e5raeLjwpBI56SCYT3hm4gsSe9SfZiuRAydeWkHBLYXJi18vOfMi0u7RDr195xU+78XAfNsrFfS6/eSPg/ljUeBwguM37cbDZNkyOZhdRpNwv0pz8HAZMEQH5GXSploNjU+RcuB+xJqthl+i3U6nI0mzrPpYHMiTpR5pOxLzxvwCHPQtYTbHxfv65+CBMjuMHHt2CXqDlpz2HRolpIycFnjhzfrYn410kSwx0eA59jC39g9//cAbBA8jP694mdHGNxNZxbLYWkLXaCaoMlO1uZV54bT5hzgSN9jan4LgSMlplb1OK5h1y3K2MzNBpOkS6l+JwC11/PuueT+3/7KCpn",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": true
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "cipher": "+OK *wDk9OtbcyIJyB41Ls+XLw2wdy7dxaYliiruAgSJA1aPPJkBu/QjwkfH0qFGxEUvy8GbjQrZ3JVBrX/GQOB/FWzgWYwhB9fUYGdxTWFTh6lHBSdeURSX4LHOJr2vBjFe2axwb+j0Kdv86NBWsj032kwib+I+ygDJO5svnTQi9aejkp5eCF6qhFeQfT3DR/",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "cipher": "+OK *wDk9OtbcyIJyB41Ls+XLw2wdy7dxaYliiruAgSJA1aPPJkBu/QjwkfH0qFGxEUvy8GbjQrZ3JVBrX/GQOB/FWzgWYwhB9fUYGdxTWFTh6lHBSdeURSX4LHOJr2vBjFe2axwb+j0Kdv86NBWsj032kwib+I+ygDJO5svnTQi9aejkp5eCF6qhFeQ",
+   "decrypted": "The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy dog The quick brown fox jumps over the lazy ",
+   "broken": true
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "cipher": "+OK *wW0m/H+Z/kv8N9HJGQaw2vBqKpq24tCJFgB7e5bKoCP3e/kDixpm3",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "cipher": "+OK *wW0m/H+Z/kv8N9HJGQaw2vBqKpq24tCJFgB7e5bKoCP3e/k",
+   "decrypted": "héllo wörld ✓ 日本",
+   "broken": true
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "cipher": "+OK *qKMJ3V0hGEy/FnfP1iOKy+kO923071UAIPCQGs/TVYSw3Hz3x9o45fp4PGGnfxN2PkxJL6WR7455refm6q4WLxH78J5pQwjkkNbdCbPiIBA3RXNTSehPDFVZ3J9pwjKujm33I9SQwQOq/j5I+WEulZayQod3j6udI/2RihbDSu1vx11MaVVfB9WgOmWT+jKPUYDhLsakk9moKMLWxzPR5qBiowk/4Y6SM37LzUicXCxo+BhU57yfm5ZkuVBjLJJJArTNlj/tEPqFrEbu+mgA+mD6jn70FbnD0lsdX8fTwzjNV6wRTXka6VdOGSX9zusJiw4T7LiMp31Ak4mdXoYWtQOgRHh5NWRgrWRY/tHwhAp3st1v34tjCMXH0tInouB8e1e6rQeT7yrztrKiOakMl1S+Q5SQg",
+   "old_error": "MalformedError"
+  },
+  {
+   "key": "cbc:ключ-ünïcode-✓",
+   "cipher": "+OK *qKMJ3V0hGEy/FnfP1iOKy+kO923071UAIPCQGs/TVYSw3Hz3x9o45fp4PGGnfxN2PkxJL6WR7455refm6q4WLxH78J5pQwjkkNbdCbPiIBA3RXNTSehPDFVZ3J9pwjKujm33I9SQwQOq/j5I+WEulZayQod3j6udI/2RihbDSu1vx11MaVVfB9WgOmWT+jKPUYDhLsakk9moKMLWxzPR5qBiowk/4Y6SM37LzUicXCxo+BhU57yfm5ZkuVBjLJJJArTNlj/tEPqFrEbu+mgA+mD6jn70FbnD0lsdX8fTwzjNV6wRTXka6VdOGSX9zusJiw4T7LiMp31Ak4mdXoYWtQOgRHh5NWRgrWRY/tHwhAp3st1v34tjCMXH0tInouB8e1e6rQeT7yrztrKiOakMl1S",
+   "decrypted": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "broken": true
+  }
+ ],
+ "dh1080_b64": [
+  {
+   "raw": "1886",
+   "encoded": "GIY",
+   "decoded": "1886"
+  },
+  {
+   "raw": "5a62ff",
+   "encoded": "WmL/A",
+   "decoded": "5a62ff"
+  },
+  {
+   "raw": "4f2c6ece3c75d4a0c481ca7fa1240ebbc39d3fdff4a0a9f544b03aae26dd7981",
+   "encoded": "Tyxuzjx11KDEgcp/oSQOu8OdP9/0oKn1RLA6ribdeYE",
+   "decoded": "4f2c6ece3c75d4a0c481ca7fa1240ebbc39d3fdff4a0a9f544b03aae26dd7981"
+  },
+  {
+   "raw": "9b4faa0c3d7c43b94afdb63bf9dd65dfd605739099b94563304ce9365edd2c3ab4f597b4dead3f5694a995b37222470674006319333a80c5b097076f3013d96d66e6e67c0b15c1e2a0b73d30b781ca00d3fa2d28cebbe023f296dc0f2d81c1e681b89d3c8fb3a80794b32e840d6b3019b3cc90fbf0313902327ebb8b03504964",
+   "encoded": "m0+qDD18Q7lK/bY7+d1l39YFc5CZuUVjMEzpNl7dLDq09Ze03q0/VpSplbNyIkcGdABjGTM6gMWwlwdvMBPZbWbm5nwLFcHioLc9MLeBygDT+i0ozrvgI/KW3A8tgcHmgbidPI+zqAeUsy6EDWswGbPMkPvwMTkCMn67iwNQSWQ",
+   "decoded": "9b4faa0c3d7c43b94afdb63bf9dd65dfd605739099b94563304ce9365edd2c3ab4f597b4dead3f5694a995b37222470674006319333a80c5b097076f3013d96d66e6e67c0b15c1e2a0b73d30b781ca00d3fa2d28cebbe023f296dc0f2d81c1e681b89d3c8fb3a80794b32e840d6b3019b3cc90fbf0313902327ebb8b03504964"
+  },
+  {
+   "raw": "6ed2e4fcb748dcaef0a8d92d1baec33df47bc87a9ef31c3ea6dacbefd7d66d42b533b00c68d7ef04b292436a6e140b5ced4693923e94ffa643ff94f46476ae46b513f48539ec40fd4e77737ce83ecba06ac3d6b087469d732ced39ff39a61acb5d7bedce8496cf1590b90721a950c90f4ac25edef180939db6f06f8dc7588e8f7083704e1384d8",
+   "encoded": "btLk/LdI3K7wqNktG67DPfR7yHqe8xw+ptrL79fWbUK1M7AMaNfvBLKSQ2puFAtc7UaTkj6U/6ZD/5T0ZHauRrUT9IU57ED9TndzfOg+y6Bqw9awh0adcyztOf85phrLXXvtzoSWzxWQuQchqVDJD0rCXt7xgJOdtvBvjcdYjo9wg3BOE4TYA",
+   "decoded": "6ed2e4fcb748dcaef0a8d92d1baec33df47bc87a9ef31c3ea6dacbefd7d66d42b533b00c68d7ef04b292436a6e140b5ced4693923e94ffa643ff94f46476ae46b513f48539ec40fd4e77737ce83ecba06ac3d6b087469d732ced39ff39a61acb5d7bedce8496cf1590b90721a950c90f4ac25edef180939db6f06f8dc7588e8f7083704e1384d8"
+  },
+  {
+   "raw": "3fbffdba773e2bc41ddc528ef4734c8854dec2451376c25b5ace3113a30f779818a49711e8b591ed179319507eb81c9d6aebfd8850ef8c7e428e116a61c983f3ee29694377d9349d8f5a06d9a9ed681e542a655fc8f2b0acb8d0ee375bbcdc90bd996099425fac6530e6cbf67ffd64968233aa434c2b03bf24c99da230fbe27e8ed8e09dddad9762",
+   "encoded": "P7/9unc+K8Qd3FKO9HNMiFTewkUTdsJbWs4xE6MPd5gYpJcR6LWR7ReTGVB+uBydauv9iFDvjH5CjhFqYcmD8+4paUN32TSdj1oG2antaB5UKmVfyPKwrLjQ7jdbvNyQvZlgmUJfrGUw5sv2f/1kloIzqkNMKwO/JMmdojD74n6O2OCd3a2XYg",
+   "decoded": "3fbffdba773e2bc41ddc528ef4734c8854dec2451376c25b5ace3113a30f779818a49711e8b591ed179319507eb81c9d6aebfd8850ef8c7e428e116a61c983f3ee29694377d9349d8f5a06d9a9ed681e542a655fc8f2b0acb8d0ee375bbcdc90bd996099425fac6530e6cbf67ffd64968233aa434c2b03bf24c99da230fbe27e8ed8e09dddad9762"
+  }
+ ],
+ "dh1080": [
+  {
+   "cbc": false,
+   "a_private": "0x7588c5f3c71003416c158cfe0946c65c2b77bd7c739483e6d9dd97129c13b643db80eca8eacae89750edea698984cece2d67baec9f1a94a5cfd82702102a3f22c4b6fa9876bc4f1befc0387ae5ac50d070c7e43384785e9e0c2ad83c7ffec5b6d036883648a14d936141c731c5b8e0ac4904e68e59ab65501187491b946cf0fccb79aef4f495fe",
+   "b_private": "0x887dac2870c20d3dfb357516e21ae37d4a3ed953ca2aaf9a869b861488e61803d17b157c103940073fa3d09de583cac168959ca557515f30476e4970d3515890304d7807516f22c9ae8ad82a17b15935e54304655c4335075e858599e800c05f77c417da8fc50456b4bb4fd2ab24cbb925df6e4e32c9c69bfc3ebbdd1617662ff46da52bfc9eb7",
+   "init": "DH1080_INIT 7FSIBjt1+yu04RzOQYN1b4AIelZpVSMngErPyWRof2ivlSh+PbdS2NjQKShl7HcI7rUqgu5ImAkSW2hGfjAdsT6VXy5ZyTJw/DUhliIDwEcH8EuFk6P9pCudeLGHUl9ua/8Cmi7a75ObF4zU/MnwuydIKSNH36ekqz8hLEsV/m4dCTy1Y4fCA",
+   "finish": "DH1080_FINISH pTIxBj/G8lOkjGGteoXeaVZiEQzMqhs438zdFjmnnuAGTLOThu0hI+JVf7ULhYnwrKe0uR0mVIEIlZRnL0GbN0FyTxB0UmnjM9CXEC2oo0HXgcEMLeOLAjQw20rQYNTtC5vY+0Kju2rguKDtrDfQhIgRISGVCRkqmG9g/nboDTzknUlVZKrwA",
+   "a_secret": "jsmq/gkcUXrujG89+T2V5gpX/tk3fIdT3+7FTczoppI",
+   "b_secret": "jsmq/gkcUXrujG89+T2V5gpX/tk3fIdT3+7FTczoppI"
+  },
+  {
+   "cbc": true,
+   "a_private": "0x62c80fd669baa2e0860fb901839b8c419f411b1499fe1d735dcab17e7a2fb302f4fa5d5fbde05ee975ea881f6162648184f9e0c0baa9a9005ef3e57a9c9ea489811a3da7f9bb06753f40d0ca2dbae4039bb825d0ec5f52383021492ffab1b14771be5466c2a103c66e61021f2b611c23905b752aa638c54092b1b06be353ad61d5f8220856344f",
+   "b_private": "0x14d2bd0b1ced54ed229f9bb894f29376cfb001c4aea4b4e1dd85002fac48d27a0b50a8dde2ea11ad31538726cc53fb786a1e678dd559d0854a6a204905e853b10a948b473f0579c0a75fa9f49d55a7f264b0de3e275f03ea8502320bd73270f9fdf97a62fc9a1b96b177b74418b209b0514d78f1bf794e6c899399b950dd8ed3fe7796753f38e",
+   "init": "DH1080_INIT IvxH0/zf6gTcW6ZWY46sMTKXCumrIOOVHgglZ/lLs9m8tsqVKu+Y9TdiT4funiS1ZR9NW4cpjc4DSjzzsWlI50Fz+JS15P+OM45lfX7nKLOQwV4Yvd5FkE+5fa48BDt940ylgk7yveaR6UEwaUk+Frm9mWheNb2CjQtQX3EP0tsmGUANn0XoA CBC",
+   "finish": "DH1080_FINISH yBpbXmJE40eQoOffu5qHPJXCR6KfphyESgfDiC8kBC2DwoGD2O0YA9juwFTLCTezW3lbG1sA5XyUiXm2EBwOAAvB7iQDWHtLfpXnGpKD9YQwSRdiVGK+d7OsCp2HIbYOQlm/zO5AKkWpuBJEEbmSeGo3DAutQRCpSmZHPlax+SO29FdUYhgoA CBC",
+   "a_secret": "cbc:nQUVYpmdob1mWte9OA5nDNNNcWnw/V1ZqxiHpcNpX60",
+   "b_secret": "cbc:nQUVYpmdob1mWte9OA5nDNNNcWnw/V1ZqxiHpcNpX60"
+  }
+ ],
+ "cbc_old_errors": [
+  {
+   "key": "cbc:k",
+   "error": "Incorrect Blowfish key length (1 bytes)"
+  },
+  {
+   "key": "cbc:k",
+   "error": "Incorrect Blowfish key length (1 bytes)"
+  },
+  {
+   "key": "cbc:k",
+   "error": "Incorrect Blowfish key length (1 bytes)"
+  },
+  {
+   "key": "cbc:k",
+   "error": "Incorrect Blowfish key length (1 bytes)"
+  },
+  {
+   "key": "cbc:k",
+   "error": "Incorrect Blowfish key length (1 bytes)"
+  },
+  {
+   "key": "cbc:k",
+   "error": "Incorrect Blowfish key length (1 bytes)"
+  },
+  {
+   "key": "cbc:k",
+   "error": "Incorrect Blowfish key length (1 bytes)"
+  }
+ ]
+}
