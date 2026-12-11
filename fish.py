@@ -34,7 +34,7 @@
 
 #
 # Suggestions, Bugs, ...?
-# https://github.com/freshprince/weechat-fish
+# https://github.com/sekhnat/weechat-fish
 
 #
 # NOTE ABOUT DH1080:
