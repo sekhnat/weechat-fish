@@ -60,7 +60,7 @@
 
 SCRIPT_NAME = "fish"
 SCRIPT_AUTHOR = "David Flatz <david@upcs.at>"
-SCRIPT_VERSION = "0.13"
+SCRIPT_VERSION = "0.14"
 SCRIPT_LICENSE = "GPL3"
 SCRIPT_DESC = "FiSH for weechat"
 CONFIG_FILE_NAME = SCRIPT_NAME
@@ -83,20 +83,33 @@ except ImportError:
 # GLOBALS
 #
 
+# WeeChat 4.1.0: option type "enum"; 4.0.0: config_set_version
+MIN_WEECHAT_VERSION = 0x04010000
+CONFIG_VERSION = 2
+SECURED_DATA_PREFIX = "${sec.data."
+
 fish_config_file = None
 fish_config_section = {}
 fish_config_option = {}
+
+# "server/target" (as written in fish.conf) -> stored value: a reference
+# "${sec.data.fish_…}" or, for keys not saved yet, the key itself
 fish_keys = {}
+# names in fish_keys whose key is only in memory (secured data was locked)
+fish_unsaved = set()
+# names in fish_keys still stored the 0.13 way: name -> (raw name, raw value)
+fish_legacy_raw = {}
+# 0.13 lines that could not be decrypted at all (fish.secure.key locked)
+fish_legacy_undecrypted = []
+# name -> (key, Blowfish)
 fish_cyphers = {}
+# folded "server/nick" -> DH1080Ctx
 fish_DH1080ctx = {}
 
 # True if we have already announced that messages are encrypted
 # False if user switched from encrypted to unencrypted
-# {"server/niCKname": True|False}
+# {folded "server/target": True|False}
 fish_encryption_tracker = {}
-
-fish_secure_key = ""
-fish_secure_cipher = None
 
 #
 # HELPERS
@@ -113,53 +126,52 @@ def fish_config_reload_cb(data, config_file):
     return weechat.config_reload(config_file)
 
 
+def fish_config_update_cb(data, config_file, version_read, data_read):
+    # Nothing to convert in the file itself: 0.13 files (version 1) are read
+    # as is and their keys are migrated to secured data after reading (see
+    # fish_migrate). Version 2 stops older versions from reading the file:
+    # they would use "${sec.data.…}" itself as key.
+    # (Returning {} would set the value to NULL with WeeChat 4.10.)
+    return data_read
+
+
 def fish_config_keys_read_cb(data, config_file, section_name, option_name,
         value):
-    global fish_keys
-
-    option = weechat.config_new_option(config_file, section_name, option_name,
-            "string", "key", "", 0, 0, "", value, 0, "", "", "", "", "", "")
-    if not option:
-        return weechat.WEECHAT_CONFIG_OPTION_SET_ERROR
-
     fish_keys[option_name] = value
-
     return weechat.WEECHAT_CONFIG_OPTION_SET_OK_CHANGED
 
 
 def fish_config_keys_write_cb(data, config_file, section_name):
-    global fish_keys, fish_secure_cipher
-
     weechat.config_write_line(config_file, section_name, "")
-    for target, key in sorted(fish_keys.items()):
-
-        if fish_secure_cipher != None:
-            ### ENCRYPT Targets/Keys ###
-            weechat.config_write_line(config_file,
-                                      blowcrypt_pack(target, fish_secure_cipher),
-                                      blowcrypt_pack(key, fish_secure_cipher))
-
+    for raw_name, raw_value in fish_legacy_undecrypted:
+        weechat.config_write_line(config_file, raw_name, raw_value)
+    for name, value in sorted(fish_keys.items()):
+        if name in fish_unsaved:
+            continue
+        if name in fish_legacy_raw:
+            weechat.config_write_line(config_file, *fish_legacy_raw[name])
         else:
-            weechat.config_write_line(config_file, target, key)
+            weechat.config_write_line(config_file, name, value)
 
     return weechat.WEECHAT_RC_OK
 
 
 def fish_config_init():
-    global fish_config_file, fish_config_section, fish_config_option
-    global fish_secure_cipher
+    global fish_config_file
 
     fish_config_file = weechat.config_new(CONFIG_FILE_NAME,
             "fish_config_reload_cb", "")
     if not fish_config_file:
-        return
+        return False
+    weechat.config_set_version(fish_config_file, CONFIG_VERSION,
+                               "fish_config_update_cb", "")
 
     # look
     fish_config_section["look"] = weechat.config_new_section(fish_config_file,
         "look", 0, 0, "", "", "", "", "", "", "", "", "", "")
     if not fish_config_section["look"]:
         weechat.config_free(fish_config_file)
-        return
+        return False
 
     fish_config_option["announce"] = weechat.config_new_option(
         fish_config_file, fish_config_section["look"], "announce",
@@ -183,9 +195,9 @@ def fish_config_init():
 
     fish_config_option["mark_position"] = weechat.config_new_option(
         fish_config_file, fish_config_section["look"], "mark_position",
-        "integer", "put marker for encrypted messages at start or end",
+        "enum", "put marker for encrypted messages at start or end",
         "off|begin|end",
-        0,2, "off", "off", 0, "", "", "", "", "", "")
+        0, 0, "off", "off", 0, "", "", "", "", "", "")
 
     fish_config_option["mark_encrypted"] = weechat.config_new_option(
         fish_config_file, fish_config_section["look"], "mark_encrypted",
@@ -197,7 +209,7 @@ def fish_config_init():
             "color", 0, 0, "", "", "", "", "", "", "", "", "", "")
     if not fish_config_section["color"]:
         weechat.config_free(fish_config_file)
-        return
+        return False
 
     fish_config_option["alert"] = weechat.config_new_option(
         fish_config_file, fish_config_section["color"], "alert",
@@ -209,12 +221,14 @@ def fish_config_init():
             "secure", 0, 0, "", "", "", "", "", "", "", "", "", "")
     if not fish_config_section["secure"]:
         weechat.config_free(fish_config_file)
-        return
+        return False
 
     fish_config_option["key"] = weechat.config_new_option(
         fish_config_file, fish_config_section["secure"], "key",
-        "string", "key for securing blowfish keys", "", 0, 0, "", "",
-        0, "", "", "", "", "", "")
+        "string", "deprecated: key that encrypted the [keys] section of fish.conf "
+        "before version 0.14, only used to migrate them to WeeChat secured data "
+        "(see /blowkey migrate); it is cleared once the keys are migrated",
+        "", 0, 0, "", "", 0, "", "", "", "", "", "")
 
     # keys
     fish_config_section["keys"] = weechat.config_new_section(fish_config_file,
@@ -224,18 +238,16 @@ def fish_config_init():
         "", "", "", "", "")
     if not fish_config_section["keys"]:
         weechat.config_free(fish_config_file)
-        return
+        return False
+
+    return True
 
 
 def fish_config_read():
-    global fish_config_file
-
     return weechat.config_read(fish_config_file)
 
 
 def fish_config_write():
-    global fish_config_file
-
     return weechat.config_write(fish_config_file)
 
 
@@ -894,10 +906,6 @@ def dh1080_unpack(msg, ctx):
     if not msg.startswith("DH1080_"):
         raise ValueError
 
-    invalidmsg = "Key does not validate per RFC 2631. This check is not " \
-                 "performed by any DH1080 implementation, so we use the key " \
-                 "anyway. See RFC 2785 for more details."
-
     if ctx.state == 0:
         if not msg.startswith("DH1080_INIT"):
             raise MalformedError
@@ -912,12 +920,11 @@ def dh1080_unpack(msg, ctx):
             if not 1 < public < p_dh1080:
                 raise MalformedError
 
-            if not dh_validate_public(public, q_dh1080, p_dh1080):
-                #print(invalidmsg)
-                pass
+            # Not validated per RFC 2631 (see RFC 2785): no other DH1080
+            # implementation checks it, so the key is used anyway.
 
             ctx.secret = pow(public, ctx.private, p_dh1080)
-        except:
+        except Exception:
             raise MalformedError
 
     elif ctx.state == 1:
@@ -933,12 +940,11 @@ def dh1080_unpack(msg, ctx):
             if not 1 < public < p_dh1080:
                 raise MalformedError
 
-            if not dh_validate_public(public, q_dh1080, p_dh1080):
-                #print(invalidmsg)
-                pass
+            # Not validated per RFC 2631 (see RFC 2785): no other DH1080
+            # implementation checks it, so the key is used anyway.
 
             ctx.secret = pow(public, ctx.private, p_dh1080)
-        except:
+        except Exception:
             raise MalformedError
 
     return True
@@ -973,578 +979,400 @@ def sha256(s):
 ##  END Blowfish and DH1080 Code
 ##
 #
-# HOOKS
+# OUTPUT
 #
 
-def fish_secure_key_cb(data, option, value):
-    global fish_secure_key, fish_secure_cipher
+def fish_print(buffer, message, tags="no_log,notify_none"):
+    """Print a line; by default it is never written to log files."""
+    weechat.prnt_date_tags(buffer, 0, tags, message)
 
-    fish_secure_key = weechat.config_string(
-        weechat.config_get("fish.secure.key")
-    )
 
-    if fish_secure_key == "":
-        fish_secure_cipher = None
-        return weechat.WEECHAT_RC_OK
+def fish_error(buffer, message):
+    fish_print(buffer, "%s%s: %s" % (weechat.prefix("error"), SCRIPT_NAME, message))
 
-    if fish_secure_key[:6] == "${sec.":
-        decrypted = weechat.string_eval_expression(
-            fish_secure_key, {}, {}, {}
-        )
-        if decrypted:
-            fish_secure_cipher = Blowfish(decrypted)
-            return weechat.WEECHAT_RC_OK
+
+def fish_alert(buffer, message):
+    mark = "%s%s%s\t" % (
+            weechat.color(weechat.config_color(fish_config_option["alert"])),
+            weechat.config_string(fish_config_option["marker"]),
+            weechat.color("chat"))
+
+    fish_print(buffer, "%s%s" % (mark, message), "no_highlight,notify_none")
+
+
+def fish_command(buffer, command, allowed):
+    """Run a command, allowing only the commands listed (e.g. "mute,notice").
+
+    Parts of these commands come from the network (nicks), so nothing else
+    must be able to run.
+    """
+    return weechat.command_options(buffer, command, {"commands": allowed})
+
+#
+# IRC HELPERS
+#
+
+_CASEMAPPINGS = {
+    "ascii": str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+                           "abcdefghijklmnopqrstuvwxyz"),
+    "strict-rfc1459": str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ[]\\",
+                                    "abcdefghijklmnopqrstuvwxyz{}|"),
+    "rfc1459": str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ[]\\^",
+                             "abcdefghijklmnopqrstuvwxyz{}|~"),
+}
+
+
+def fish_casefold(server, name):
+    """Lower-case a nick/channel with the server's CASEMAPPING (005).
+
+    The default (server not connected yet) is rfc1459, as in the IRC RFCs.
+    Unknown mappings (e.g. rfc7613) use Unicode lower-casing.
+    """
+    mapping = ""
+    if server:
+        mapping = weechat.info_get("irc_server_isupport_value",
+                                   "%s,CASEMAPPING" % server).lower()
+    table = _CASEMAPPINGS.get(mapping or "rfc1459")
+    if table is None:
+        return name.lower()
+    return name.translate(table)
+
+
+def fish_folded_target(server, target):
+    return "%s/%s" % (server.lower(), fish_casefold(server, target))
+
+
+def fish_is_self(server, nick):
+    own = weechat.info_get("irc_nick", server)
+    return bool(own) and fish_casefold(server, own) == fish_casefold(server, nick)
+
+
+def fish_parse(server, message):
+    """Parse an IRC message with WeeChat's parser (handles IRCv3 tags)."""
+    return weechat.info_get_hashtable("irc_message_parse",
+                                      {"message": message, "server": server})
+
+
+def fish_param(parsed, index):
+    return parsed.get("param%d" % index, "")
+
+
+def fish_splice(message, pos, new_text):
+    """Replace the text of an IRC message starting at byte offset pos."""
+    raw = message.encode("utf-8")
+    return (raw[:pos] + new_text.encode("utf-8")).decode("utf-8")
+
+
+def fish_add_tag(message, tag):
+    """Add an IRCv3 tag to a raw IRC message."""
+    if message.startswith("@"):
+        return "@%s;%s" % (tag, message[1:])
+    return "@%s %s" % (tag, message)
+
+
+def fish_clean_plaintext(text):
+    """Remove chars that would let decrypted text forge IRC protocol lines."""
+    return text.replace("\r", "").replace("\n", "").replace("\0", "")
+
+#
+# KEYS
+#
+
+def fish_secure_name(name):
+    """Name of the secured data holding the key of "server/target"."""
+    out = []
+    for char in name:
+        if char.isascii() and (char.isalnum() or char == "-"):
+            out.append(char)
         else:
-            weechat.config_option_set(fish_config_option["key"], "", 0)
-            weechat.prnt("", "Decrypt sec.conf first\n")
-            return weechat.WEECHAT_RC_OK
+            out.append("".join("_%02X" % b for b in char.encode("utf-8")))
+    return "fish_" + "".join(out)
 
-    if fish_secure_key != "":
-        fish_secure_cipher = Blowfish(fish_secure_key)
 
+def fish_key_name(server, target):
+    """Name in fish_keys of the key for target on server, or None."""
+    wanted = fish_folded_target(server, target)
+    for name in fish_keys:
+        key_server, _, key_target = name.partition("/")
+        if fish_folded_target(key_server, key_target) == wanted \
+                and key_server.lower() == server.lower():
+            return name
+    return None
+
+
+def fish_key_value(name):
+    """The key of a name in fish_keys, or None if secured data is locked."""
+    value = fish_keys[name]
+    if value.startswith(SECURED_DATA_PREFIX):
+        return weechat.string_eval_expression(value, {}, {}, {}) or None
+    return value
+
+
+def fish_cipher(server, target):
+    """Returns (name, cipher): (None, None) without key, cipher None if locked."""
+    name = fish_key_name(server, target)
+    if name is None:
+        return None, None
+    key = fish_key_value(name)
+    if key is None:
+        return name, None
+    cached = fish_cyphers.get(name)
+    if cached and cached[0] == key:
+        return name, cached[1]
+    try:
+        cipher = Blowfish(key)
+    except ValueError:
+        return name, None
+    fish_cyphers[name] = (key, cipher)
+    return name, cipher
+
+
+def fish_store_secured(name, key):
+    """Store a key in WeeChat secured data; returns the reference or None."""
+    secname = fish_secure_name(name)
+    fish_command("", "/mute /secure set %s %s" % (secname, key), "mute,secure")
+    ref = "%s%s}" % (SECURED_DATA_PREFIX, secname)
+    if weechat.string_eval_expression(ref, {}, {}, {}) != key:
+        return None
+    return ref
+
+
+def fish_set_key(buffer, server, target, key):
+    """Set the key for server/target. Returns False if it is only in memory."""
+    name = fish_key_name(server, target) or "%s/%s" % (server, target)
+    ref = fish_store_secured(name, key)
+    fish_keys[name] = ref or key
+    fish_legacy_raw.pop(name, None)
+    fish_cyphers.pop(name, None)
+    if ref:
+        fish_unsaved.discard(name)
+    else:
+        fish_unsaved.add(name)
+        fish_alert(buffer, "%sCould not save the key for %s/%s in secured "
+                   "data%s: it is used until WeeChat quits. Unlock secured "
+                   "data (/secure decrypt) and set it again to keep it." % (
+                       weechat.color(weechat.config_color(fish_config_option["alert"])),
+                       server, target, weechat.color("chat")))
+    fish_config_write()
+    fish_update_buffer(server, target)
+    return bool(ref)
+
+
+def fish_remove_key(server, target):
+    name = fish_key_name(server, target)
+    if name is None:
+        return False
+    if fish_keys[name].startswith(SECURED_DATA_PREFIX):
+        fish_command("", "/mute /secure del %s" % fish_secure_name(name),
+                     "mute,secure")
+    del fish_keys[name]
+    fish_unsaved.discard(name)
+    fish_legacy_raw.pop(name, None)
+    fish_cyphers.pop(name, None)
+    fish_config_write()
+    fish_update_buffer(server, target)
+    return True
+
+
+def fish_legacy_cipher():
+    """Cipher of the deprecated fish.secure.key: (configured, cipher or None)."""
+    secure_key = weechat.config_string(fish_config_option["key"])
+    if not secure_key:
+        return False, None
+    if secure_key.startswith("${"):
+        secure_key = weechat.string_eval_expression(secure_key, {}, {}, {})
+        if not secure_key:
+            return True, None
+    return True, Blowfish(secure_key)
+
+
+def fish_migrate(buffer=""):
+    """Move keys stored the 0.13 way (fish.conf) to WeeChat secured data.
+
+    Returns the number of keys still waiting for migration.
+    """
+    global fish_legacy_undecrypted
+
+    configured, legacy = fish_legacy_cipher()
+    if configured and legacy is None:
+        # 0.13 encrypted fish.conf with a key from secured data that is
+        # still locked: keep everything as is, untouched in fish.conf
+        if not fish_legacy_undecrypted:
+            fish_legacy_undecrypted = [(name, value) for name, value in fish_keys.items()
+                                       if not value.startswith(SECURED_DATA_PREFIX)]
+            for name, _ in fish_legacy_undecrypted:
+                del fish_keys[name]
+        fish_alert(buffer, "FiSH keys are encrypted with fish.secure.key, which "
+                   "is in secured data that is still locked: run /secure decrypt, "
+                   "then /blowkey migrate")
+        return len(fish_legacy_undecrypted)
+
+    pending = list(fish_legacy_undecrypted)
+    fish_legacy_undecrypted = []
+    for name, value in list(fish_keys.items()):
+        if value.startswith(SECURED_DATA_PREFIX) or name in fish_unsaved:
+            continue
+        if name in fish_legacy_raw:
+            pending.append(fish_legacy_raw[name])
+        else:
+            pending.append((name, value))
+        del fish_keys[name]
+
+    migrated = 0
+    failed = []
+    for raw_name, raw_value in pending:
+        name, key = raw_name, raw_value
+        if legacy is not None:
+            try:
+                name = blowcrypt_unpack(raw_name, legacy)[0]
+                key = blowcrypt_unpack(raw_value, legacy)[0]
+            except (ValueError, MalformedError):
+                fish_error(buffer, "could not decrypt a key of fish.conf with "
+                           "fish.secure.key, it is left as is")
+                fish_legacy_undecrypted.append((raw_name, raw_value))
+                continue
+        ref = fish_store_secured(name, key)
+        if ref:
+            fish_keys[name] = ref
+            migrated += 1
+        else:
+            # secured data locked: use the key now, keep the old line in fish.conf
+            fish_keys[name] = key
+            fish_legacy_raw[name] = (raw_name, raw_value)
+            failed.append(name)
+
+    remaining = len(failed) + len(fish_legacy_undecrypted)
+    if migrated:
+        fish_alert(buffer, "%d FiSH key(s) moved from fish.conf to WeeChat secured "
+                   "data (see /secure)" % migrated)
+    if failed:
+        fish_alert(buffer, "%d FiSH key(s) could not be moved to secured data "
+                   "(locked?): run /secure decrypt, then /blowkey migrate" % len(failed))
+    if remaining == 0 and configured:
+        weechat.config_option_set(fish_config_option["key"], "", 1)
+    if migrated or (remaining == 0 and configured):
+        fish_config_write()
+    return remaining
+
+#
+# BUFFERS AND BAR ITEM
+#
+
+def fish_buffer_target(buffer):
+    """(server, target) of an IRC channel/private buffer, or (None, None)."""
+    if weechat.buffer_get_string(buffer, "plugin") != "irc" or \
+            weechat.buffer_get_string(buffer, "localvar_type") not in ("channel", "private"):
+        return None, None
+    return (weechat.buffer_get_string(buffer, "localvar_server"),
+            weechat.buffer_get_string(buffer, "localvar_channel"))
+
+
+def fish_buffer_state(buffer):
+    """"ecb", "cbc", "locked" or "" for a buffer."""
+    server, target = fish_buffer_target(buffer)
+    if not server:
+        return ""
+    name, cipher = fish_cipher(server, target)
+    if name is None:
+        return ""
+    if cipher is None:
+        return "locked"
+    return "cbc" if cipher.mode == Blowfish.MODE_CBC else "ecb"
+
+
+def fish_update_buffer_ptr(buffer):
+    state = fish_buffer_state(buffer)
+    if state:
+        weechat.buffer_set(buffer, "localvar_set_fish", state)
+    else:
+        weechat.buffer_set(buffer, "localvar_del_fish", "")
+
+
+def fish_update_buffer(server, target):
+    buffer = weechat.info_get("irc_buffer", "%s,%s" % (server, target))
+    if buffer:
+        fish_update_buffer_ptr(buffer)
+    weechat.bar_item_update("fish")
+
+
+def fish_update_all_buffers():
+    hdata = weechat.hdata_get("buffer")
+    buffer = weechat.hdata_get_list(hdata, "gui_buffers")
+    while buffer:
+        if weechat.buffer_get_string(buffer, "plugin") == "irc":
+            fish_update_buffer_ptr(buffer)
+        buffer = weechat.hdata_move(hdata, buffer, 1)
+    weechat.bar_item_update("fish")
+
+
+def fish_bar_item_cb(data, item, window, buffer, extra_info):
+    state = fish_buffer_state(buffer)
+    if not state:
+        return ""
+    color = "default" if state != "locked" else \
+        weechat.config_color(fish_config_option["alert"])
+    return "%sFiSH:%s" % (weechat.color(color), state)
+
+
+def fish_buffer_opened_cb(data, signal, buffer):
+    fish_update_buffer_ptr(buffer)
     return weechat.WEECHAT_RC_OK
 
 
-def fish_modifier_in_notice_cb(data, modifier, server_name, string):
-    global fish_DH1080ctx, fish_keys, fish_cyphers
+def fish_bar_item_refresh_cb(data, signal, signal_data):
+    weechat.bar_item_update("fish")
+    return weechat.WEECHAT_RC_OK
 
-    match = re.match(
-        r"^((?:@[^ ]* )?:(.*?)!.*? NOTICE (.*?) :)"
-        r"((DH1080_INIT |DH1080_FINISH |\+OK |mcps )?.*)$",
-        string)
-    #match.group(0): message
-    #match.group(1): msg without payload
-    #match.group(2): source
-    #match.group(3): target
-    #match.group(4): msg
-    #match.group(5): DH1080_INIT |DH1080_INIT_CBC |DH1080_FINISH
-    if not match or not match.group(5):
-        return string
 
-    if match.group(3) != weechat.info_get("irc_nick", server_name):
-        return string
-
-    target = "%s/%s" % (server_name, match.group(2))
-    targetl = target.lower()
-    buffer = weechat.info_get("irc_buffer", "%s,%s" % (
-            server_name, match.group(2)))
-    if not buffer:
-        buffer = fish_get_target_buffer(buffer, server_name, match.group(2))
-
-    if match.group(5) == "DH1080_FINISH " and targetl in fish_DH1080ctx:
-        if not dh1080_unpack(match.group(4), fish_DH1080ctx[targetl]):
-            fish_announce_unencrypted(buffer, target)
-            return string
-
-        msg = "Key exchange for %s successful" % target
-        if fish_DH1080ctx[targetl].cbc:
-            msg += " (CBC mode)"
-        fish_alert(buffer, msg)
-
-        fish_keys[targetl] = dh1080_secret(fish_DH1080ctx[targetl])
-        if targetl in fish_cyphers:
-            del fish_cyphers[targetl]
-        del fish_DH1080ctx[targetl]
-
-        return ""
-
-    if match.group(5).startswith("DH1080_INIT"):
-        fish_DH1080ctx[targetl] = DH1080Ctx()
-
-        msg = ' '.join(match.group(4).split()[0:3])
-
-        if not dh1080_unpack(msg, fish_DH1080ctx[targetl]):
-            fish_announce_unencrypted(buffer, target)
-            return string
-
-        reply = dh1080_pack(fish_DH1080ctx[targetl])
-
-        msg = "Key exchange initiated by %s. Key set." % target
-        if fish_DH1080ctx[targetl].cbc:
-            msg += " (CBC mode)"
-        fish_alert(buffer, msg)
-
-        weechat.command(buffer, "/mute notice -server %s %s %s" % (
-                server_name, match.group(2), reply))
-
-        fish_keys[targetl] = dh1080_secret(fish_DH1080ctx[targetl])
-        if targetl in fish_cyphers:
-            del fish_cyphers[targetl]
-        del fish_DH1080ctx[targetl]
-
-        return ""
-
-    if match.group(5) in ["+OK ", "mcps "]:
-        if targetl not in fish_keys:
-            fish_announce_unencrypted(buffer, target)
-            return string
-
-        if targetl not in fish_cyphers:
-            b = Blowfish(fish_keys[targetl])
-            fish_cyphers[targetl] = b
-        else:
-            b = fish_cyphers[targetl]
-
-        clean, broken, wrong_key_type = blowcrypt_unpack(match.group(4), b)
-
-        fish_announce_encrypted(buffer, target)
-        if broken:
-            fish_announce_broken(buffer, target)
-        if wrong_key_type:
-            fish_announce_wrong_key_type(buffer, target)
-
-        return "%s%s" % (match.group(1), fish_msg_w_marker(clean))
-
-    fish_announce_unencrypted(buffer, target)
-
-    return string
-
-
-def fish_modifier_in_privmsg_cb(data, modifier, server_name, string):
-    global fish_keys, fish_cyphers
-
-    match = re.match(
-        r"^((?:@[^ ]* )?:(.*?)!.*? PRIVMSG (.*?) :)(\x01ACTION )?"
-        r"((\+OK |mcps )?.*?)(\x01)?$",
-        string)
-    #match.group(0): message
-    #match.group(1): msg without payload
-    #match.group(2): source
-    #match.group(3): target
-    #match.group(4): action
-    #match.group(5): msg
-    #match.group(6): +OK |mcps
-    if not match:
-        return string
-
-    if match.group(3) == weechat.info_get("irc_nick", server_name):
-        dest = match.group(2)
-    else:
-        dest = match.group(3)
-    target = "%s/%s" % (server_name, dest)
-    targetl = target.lower()
-    buffer = weechat.info_get("irc_buffer", "%s,%s" % (server_name, dest))
-    if not buffer:
-        buffer = fish_get_target_buffer(buffer, server_name, match.group(2))
-
-    if not match.group(6):
-        fish_announce_unencrypted(buffer, target)
-        return string
-
-    if targetl not in fish_keys:
-        fish_announce_unencrypted(buffer, target)
-        return string
-
-    if targetl not in fish_cyphers:
-        b = Blowfish(fish_keys[targetl])
-        fish_cyphers[targetl] = b
-    else:
-        b = fish_cyphers[targetl]
-    clean, broken, wrong_key_type = blowcrypt_unpack(match.group(5), b)
-
-    fish_announce_encrypted(buffer, target)
-    if broken:
-        fish_announce_broken(buffer, target)
-    if wrong_key_type:
-        fish_announce_wrong_key_type(buffer, target)
-
-    if not match.group(4):
-        return "%s%s" % (match.group(1), fish_msg_w_marker(clean))
-
-    return "%s%s%s\x01" % (match.group(1), match.group(4), fish_msg_w_marker(clean))
-
-
-def fish_modifier_in_topic_cb(data, modifier, server_name, string):
-    global fish_keys, fish_cyphers
-
-    match = re.match(r"^((?:@[^ ]* )?:.*?!.*? TOPIC (.*?) :)((\+OK |mcps )?.*)$", string)
-    #match.group(0): message
-    #match.group(1): msg without payload
-    #match.group(2): channel
-    #match.group(3): topic
-    #match.group(4): +OK |mcps
-    if not match:
-        return string
-
-    target = "%s/%s" % (server_name, match.group(2))
-    targetl = target.lower()
-    buffer = weechat.info_get("irc_buffer", "%s,%s" % (server_name,
-            match.group(2)))
-
-    if targetl not in fish_keys or not match.group(4):
-        fish_announce_unencrypted(buffer, target)
-        return string
-
-    if targetl not in fish_cyphers:
-        b = Blowfish(fish_keys[targetl])
-        fish_cyphers[targetl] = b
-    else:
-        b = fish_cyphers[targetl]
-    clean, broken, wrong_key_type = blowcrypt_unpack(match.group(3), b)
-
-    fish_announce_encrypted(buffer, target)
-    if broken:
-        fish_announce_broken(buffer, target)
-    if wrong_key_type:
-        fish_announce_wrong_key_type(buffer, target)
-
-    return "%s%s" % (match.group(1), fish_msg_w_marker(clean))
-
-
-def fish_modifier_in_332_cb(data, modifier, server_name, string):
-    global fish_keys, fish_cyphers
-
-    match = re.match(r"^((?:@[^ ]* )?:.*? 332 .*? (.*?) :)((\+OK |mcps )?.*)$", string)
-    if not match:
-        return string
-
-    target = "%s/%s" % (server_name, match.group(2))
-    targetl = target.lower()
-    buffer = weechat.info_get("irc_buffer", "%s,%s" % (server_name,
-            match.group(2)))
-
-    if targetl not in fish_keys or not match.group(4):
-        fish_announce_unencrypted(buffer, target)
-        return string
-
-    if targetl not in fish_cyphers:
-        b = Blowfish(fish_keys[targetl])
-        fish_cyphers[targetl] = b
-    else:
-        b = fish_cyphers[targetl]
-
-    clean, broken, wrong_key_type = blowcrypt_unpack(match.group(3), b)
-
-    fish_announce_encrypted(buffer, target)
-    if broken:
-        fish_announce_broken(buffer, target)
-    if wrong_key_type:
-        fish_announce_wrong_key_type(buffer, target)
-
-    return "%s%s" % (match.group(1), fish_msg_w_marker(clean))
-
-
-def fish_modifier_out_privmsg_cb(data, modifier, server_name, string):
-    global fish_keys, fish_cyphers
-
-    match = re.match(r"^(PRIVMSG (.*?) :)(.*)$", string)
-    if not match:
-        return string
-
-    target = "%s/%s" % (server_name, match.group(2))
-    targetl = target.lower()
-    buffer = weechat.info_get("irc_buffer", "%s,%s" % (server_name,
-            match.group(2)))
-
-    if targetl not in fish_keys:
-        fish_announce_unencrypted(buffer, target)
-        return string
-
-    if targetl not in fish_cyphers:
-        b = Blowfish(fish_keys[targetl])
-        fish_cyphers[targetl] = b
-    else:
-        b = fish_cyphers[targetl]
-    cypher = blowcrypt_pack(fish_msg_wo_marker(match.group(3)), b)
-
-    fish_announce_encrypted(buffer, target)
-
-    return "%s%s" % (match.group(1), cypher)
-
-
-def fish_modifier_out_topic_cb(data, modifier, server_name, string):
-    global fish_keys, fish_cyphers
-
-    match = re.match(r"^(TOPIC (.*?) :)(.*)$", string)
-    if not match:
-        return string
-    if not match.group(3):
-        return string
-
-    target = "%s/%s" % (server_name, match.group(2))
-    targetl = target.lower()
-    buffer = weechat.info_get("irc_buffer", "%s,%s" % (server_name,
-            match.group(2)))
-
-    if targetl not in fish_keys:
-        fish_announce_unencrypted(buffer, target)
-        return string
-
-    if targetl not in fish_cyphers:
-        b = Blowfish(fish_keys[targetl])
-        fish_cyphers[targetl] = b
-    else:
-        b = fish_cyphers[targetl]
-    cypher = blowcrypt_pack(match.group(3), b)
-
-    fish_announce_encrypted(buffer, target)
-
-    return "%s%s" % (match.group(1), cypher)
-
-
-def fish_modifier_input_text(data, modifier, buffer, string):
-    if weechat.string_is_command_char(string):
-        return string
-    target = "%s/%s" % (
-            weechat.buffer_get_string(buffer, "localvar_server"),
-            weechat.buffer_get_string(buffer, "localvar_channel")
-        )
-    targetl = target.lower()
-    if targetl not in fish_keys:
-        return string
-    return fish_msg_w_marker(string)
-
-def fish_buffer_closing_cb(data, signal, signal_data):
+def fish_buffer_closing_cb(data, signal, buffer):
     # ignore if announce or announce_clear_on_buffer_close is off
     if (not weechat.config_boolean(fish_config_option['announce']) or
         not weechat.config_boolean(fish_config_option['announce_clear_on_buffer_close'])):
         return weechat.WEECHAT_RC_OK
 
-    target = "%s/%s" % (
-        weechat.buffer_get_string(signal_data, "localvar_server"),
-        weechat.buffer_get_string(signal_data, "localvar_channel")
-    )
-    if target in fish_encryption_tracker.keys():
-        del fish_encryption_tracker[target]
+    server, target = fish_buffer_target(buffer)
+    if server:
+        fish_encryption_tracker.pop(fish_folded_target(server, target), None)
 
     return weechat.WEECHAT_RC_OK
 
-
-def fish_unload_cb():
-    fish_config_write()
-
-    return weechat.WEECHAT_RC_OK
-
-
 #
-# COMMANDS
+# MARKER
 #
 
-def fish_cmd_blowkey(data, buffer, args):
-    global fish_keys, fish_cyphers, fish_DH1080ctx
-    global fish_config_option, fish_secure_cipher
-
-    if args == "":
-        fish_list_keys(buffer)
-        return weechat.WEECHAT_RC_OK
-
-    elif args == "genkey":
-        fish_secure_genkey(buffer)
-        return weechat.WEECHAT_RC_OK
-
-    argv = args.split(" ")
-
-    if argv[0] == "list":
-        if len(argv) == 3 and argv[1] == "-server":
-            filterOnServer = argv[2]
-            fish_list_keys(buffer, filterOnServer)
-            return weechat.WEECHAT_RC_OK
-
-        fish_list_keys(buffer)
-
-        return weechat.WEECHAT_RC_OK
-
-    if (len(argv) > 2 and argv[1] == "-server"):
-        server_name = argv[2]
-        del argv[2]
-        del argv[1]
-        pos = args.find(" ")
-        pos = args.find(" ", pos + 1)
-        args = args[pos+1:]
-    else:
-        server_name = weechat.buffer_get_string(buffer, "localvar_server")
-
-    if argv[0] == "exchange":
-        cbc_mode = True
-        if len(argv) >= 2 and argv[1] == "-ecb":
-            cbc_mode = False
-            del argv[1]
-
-    buffer_type = weechat.buffer_get_string(buffer, "localvar_type")
-    # if no target user has been specified grab the one from the buffer if it is private
-    if argv[0] == "exchange" and len(argv) == 1 and buffer_type == "private":
-        target_user = weechat.buffer_get_string(buffer, "localvar_channel")
-    elif argv[0] == "set" and buffer_type in ["channel", "private"] and len(argv) == 2:
-        target_user = weechat.buffer_get_string(buffer, "localvar_channel")
-    elif argv[0] == "show" and buffer_type in ["channel", "private"] and len(argv) == 1:
-        target_user = weechat.buffer_get_string(buffer, "localvar_channel")
-    elif len(argv) < 2:
-        return weechat.WEECHAT_RC_ERROR
-    else:
-        target_user = argv[1]
-
-    argv2eol = ""
-    pos = args.find(" ")
-    if pos:
-        pos = args.find(" ", pos + 1)
-        if pos > 0:
-            argv2eol = args[pos + 1:]
-        else:
-            argv2eol = args[args.find(" ") +1:]
-
-    target = "%s/%s" % (server_name, target_user)
-    targetl = target.lower()
-
-    if argv[0] == "set":
-        fish_keys[targetl] = argv2eol
-
-        if targetl in fish_cyphers:
-            del fish_cyphers[targetl]
-
-        weechat.prnt(buffer, "set key for %s to %s" % (target, argv2eol))
-
-        return weechat.WEECHAT_RC_OK
-
-    if argv[0] == "show":
-        if targetl not in fish_keys:
-            weechat.prnt(buffer, "could not find key for %s" % (targetl))
-            return weechat.WEECHAT_RC_ERROR
-
-        weechat.prnt(buffer, "key for %s is %s" % (target, fish_keys[targetl]))
-
-        return weechat.WEECHAT_RC_OK
-
-    if argv[0] == "remove":
-        if not len(argv) == 2:
-            return weechat.WEECHAT_RC_ERROR
-
-        if targetl not in fish_keys:
-            return weechat.WEECHAT_RC_ERROR
-
-        del fish_keys[targetl]
-
-        if targetl in fish_cyphers:
-            del fish_cyphers[targetl]
-
-        weechat.prnt(buffer, "removed key for %s" % target)
-
-        return weechat.WEECHAT_RC_OK
-
-    if argv[0] == "exchange":
-        if server_name == "":
-            return weechat.WEECHAT_RC_ERROR
-
-        cbc_msg = "CBC" if cbc_mode else "ECB"
-        weechat.prnt(buffer, "Initiating %s DH1080 Exchange with %s" % (cbc_msg, target))
-        fish_DH1080ctx[targetl] = DH1080Ctx(cbc=cbc_mode)
-        msg = dh1080_pack(fish_DH1080ctx[targetl])
-        weechat.command(buffer, "/mute -all notice -server %s %s %s" % (server_name, target_user, msg))
-
-        return weechat.WEECHAT_RC_OK
+def fish_mark(message):
+    position = weechat.config_enum(fish_config_option["mark_position"])
+    marker = weechat.config_string(fish_config_option["mark_encrypted"])
+    if position == 1:
+        return marker + message
+    if position == 2:
+        return message + marker
+    return message
 
 
+def fish_line_cb(data, line):
+    """Add the marker to encrypted messages when they are displayed.
 
-    return weechat.WEECHAT_RC_ERROR
-
+    Received messages were tagged by the irc_in2 modifiers (line tag
+    irc_tag_fish=ecb|cbc). Own messages are displayed by WeeChat without
+    going through the server, unless capability echo-message is enabled.
+    """
+    if weechat.config_enum(fish_config_option["mark_position"]) == 0:
+        return {}
+    tags = line.get("tags", "").split(",")
+    encrypted = any(tag.startswith("irc_tag_fish=") for tag in tags)
+    if not encrypted and "self_msg" in tags and \
+            ("irc_privmsg" in tags or "irc_notice" in tags or "irc_action" in tags):
+        server, target = fish_buffer_target(line.get("buffer", ""))
+        if server and not weechat.info_get("irc_server_cap", "%s,echo-message" % server) == "1":
+            encrypted = fish_cipher(server, target)[1] is not None
+    if not encrypted:
+        return {}
+    return {"message": fish_mark(line.get("message", ""))}
 
 #
-# HELPERS
+# ANNOUNCEMENTS
 #
-
-
-def fish_secure():
-    global fish_secure_key, fish_secure_cipher
-
-    fish_secure_key = weechat.config_string(fish_config_option["key"])
-
-    # if blank, do nothing
-    if fish_secure_key == "":
-        fish_success()
-        return
-
-    # if ${sec.data.fish}, check if sec.conf is decrypted
-    # and decrypt
-    elif fish_secure_key[:6] == "${sec.":
-        decrypted = weechat.string_eval_expression(
-            fish_secure_key, {}, {}, {}
-        )
-
-        if decrypted:
-            fish_secure_cipher = Blowfish(decrypted)
-            fish_decrypt_keys()
-            fish_success()
-            return
-
-        else:
-            global SCRIPT_NAME
-            fish_secure_error()
-            weechat.command(weechat.current_buffer(),
-                            "/wait 1ms /python unload %s" % SCRIPT_NAME)
-            return
-
-    # if key is neither ${sec.data.fish} or ""
-    # encrypt/decrypt with user supplied, plain text key
-    if fish_secure_key != "":
-        fish_secure_cipher = Blowfish(fish_secure_key)
-        fish_decrypt_keys()
-        fish_success()
-        return
-
-
-def fish_decrypt_keys():
-    global fish_keys, fish_secure_cipher
-    global fish_cyphers
-
-    fish_keys_tmp = {}
-    for target, key in fish_keys.items():
-        ### DECRYPT Targets/Keys ###
-        target, _, _ = blowcrypt_unpack(target, fish_secure_cipher)
-        key, _, _ = blowcrypt_unpack(key, fish_secure_cipher)
-        fish_keys_tmp[target] = key
-
-    fish_keys = fish_keys_tmp
-
-
-def fish_success():
-    weechat.prnt("",
-                 "%s%sblowkey: successfully loaded\n" % (
-                     weechat.prefix("join"),
-                     weechat.color("_green"))
-    )
-
-
-def fish_secure_error():
-    """print error message if secdata not decrypted"""
-
-    message = ("\n%s%sblowkey:%s unable to recover key from sec.conf\n"
-               "%s%sblowkey:%s fish.py %sNOT LOADED\n"
-               "%s%sblowkey:%s decrypt secured data first\n"
-               "%s%sblowkey:%s then reload fish.py\n\n") % (
-                   weechat.prefix("error"),
-                   weechat.color("underline"),
-                   weechat.color("reset"),
-                   weechat.prefix("error"),
-                   weechat.color("underline"),
-                   weechat.color("reset"),
-                   weechat.color("*red"),
-                   weechat.prefix("error"),
-                   weechat.color("underline"),
-                   weechat.color("reset"),
-                   weechat.prefix("error"),
-                   weechat.color("underline"),
-                   weechat.color("reset")
-               )
-
-    weechat.prnt("", "%s" % message)
-
-
-def fish_secure_genkey(buffer):
-    global fish_secure_cipher, fish_config_option
-
-    newKey = blowcrypt_b64encode(urandom(32))
-
-    # test to see if sec.conf decrypted
-    weechat.command(buffer, "/secure set fish test")
-    decrypted = weechat.string_eval_expression(
-        "${sec.data.fish}", {}, {}, {}
-    )
-
-    if decrypted == "test":
-        weechat.config_option_set(fish_config_option["key"],
-                                  "${sec.data.fish}", 0)
-        fish_secure_cipher = Blowfish(newKey)
-        weechat.command(buffer, "/secure set fish %s" % newKey)
-
 
 def fish_get_target_buffer(buffer, server, nick):
     """
@@ -1553,152 +1381,584 @@ def fish_get_target_buffer(buffer, server, nick):
         If we get a private message and there is no buffer yet, create one and
         jump back to the previous buffer
     """
-    if weechat.info_get("irc_is_nick", nick):
-        weechat.command(buffer, "/mute query -noswitch -server %s %s" % (server, nick))
+    if buffer:
+        return buffer
+    if weechat.info_get("irc_is_nick", "%s,%s" % (server, nick)) == "1" \
+            and not fish_is_self(server, nick):
+        fish_command("", "/mute query -noswitch -server %s %s" % (server, nick),
+                     "mute,query")
         buffer = weechat.info_get("irc_buffer", "%s,%s" % (server, nick))
     return buffer
 
 
-def fish_announce_encrypted(buffer, target):
-    global fish_encryption_tracker, fish_config_option
+def fish_target_buffer(server, target):
+    buffer = weechat.info_get("irc_buffer", "%s,%s" % (server, target))
+    return fish_get_target_buffer(buffer, server, target)
 
+
+def fish_announce_encrypted(server, target):
+    folded = fish_folded_target(server, target)
     if (not weechat.config_boolean(fish_config_option['announce']) or
-        fish_encryption_tracker.get(target, None) == True):
+        fish_encryption_tracker.get(folded, None) == True):
         return
 
-    (server, nick) = target.split("/")
-    buffer = fish_get_target_buffer(buffer, server, nick)
+    fish_alert(fish_target_buffer(server, target),
+               "Messages to/from %s/%s are encrypted." % (server, target))
 
-    fish_alert(buffer, "Messages to/from %s are encrypted." % target)
-
-    fish_encryption_tracker[target] = True
+    fish_encryption_tracker[folded] = True
 
 
-def fish_announce_unencrypted(buffer, target):
-    global fish_encryption_tracker, fish_config_option
-
+def fish_announce_unencrypted(server, target):
+    folded = fish_folded_target(server, target)
     if (not weechat.config_boolean(fish_config_option['announce']) or
-        fish_encryption_tracker.get(target, None) == False):
+        fish_encryption_tracker.get(folded, None) == False):
         return
 
-    fish_alert(buffer, "Messages to/from %s are %s*not*%s encrypted." % (
-            target,
+    fish_alert(fish_target_buffer(server, target),
+               "Messages to/from %s/%s are %s*not*%s encrypted." % (
+            server, target,
             weechat.color(weechat.config_color(fish_config_option["alert"])),
             weechat.color("chat")))
 
-    fish_encryption_tracker[target] = False
+    fish_encryption_tracker[folded] = False
 
 
-def fish_announce_broken(buffer, target):
+def fish_announce_broken(server, target):
     if not weechat.config_boolean(fish_config_option['announce']):
         return
 
-    (server, nick) = target.split("/")
-    buffer = fish_get_target_buffer(buffer, server, nick)
+    fish_alert(fish_target_buffer(server, target),
+               "Message from %s/%s was not fully decrypted because it was cut off"
+               % (server, target))
 
-    fish_alert(buffer, "Message from %s was not fully decrypted because it cut off" % target)
 
-def fish_announce_wrong_key_type(buffer, target):
+def fish_announce_wrong_key_type(server, target):
     if not weechat.config_boolean(fish_config_option['announce_wrong_key_type']):
         return
 
-    (server, nick) = target.split("/")
-    buffer = fish_get_target_buffer(buffer, server, nick)
+    fish_alert(fish_target_buffer(server, target),
+               "Message from %s/%s does not match the key type set on this buffer"
+               % (server, target))
 
-    fish_alert(buffer, "Message from %s does not match the key type set on this buffer" % target)
 
-def fish_alert(buffer, message):
-    mark = "%s%s%s\t" % (
-            weechat.color(weechat.config_color(fish_config_option["alert"])),
-            weechat.config_string(fish_config_option["marker"]),
-            weechat.color("chat"))
+def fish_announce_locked(server, target, sending):
+    fish_alert(fish_target_buffer(server, target),
+               "%sThe key for %s/%s is in secured data that is still locked%s: "
+               "%s. Run /secure decrypt." % (
+                   weechat.color(weechat.config_color(fish_config_option["alert"])),
+                   server, target, weechat.color("chat"),
+                   "message NOT sent" if sending else "message not decrypted"))
 
-    weechat.prnt(buffer, "%s%s" % (mark, message))
+#
+# INCOMING MESSAGES
+#
+
+def fish_decrypt_text(server, target, text, announce=True):
+    """Decrypt a message text (+OK/mcps, optionally inside a CTCP ACTION).
+
+    Returns (new_text, mode) or (None, None) if the text is left as is.
+    """
+    action = text.startswith("\x01ACTION ") and len(text) > 8
+    body = text[8:].rstrip("\x01") if action else text
+    if not (body.startswith("+OK ") or body.startswith("mcps ")):
+        # plain notices and CTCP requests are not worth an announcement
+        if announce and not (text.startswith("\x01") and not action):
+            fish_announce_unencrypted(server, target)
+        return None, None
+
+    name, cipher = fish_cipher(server, target)
+    if name is None:
+        fish_announce_unencrypted(server, target)
+        return None, None
+    if cipher is None:
+        fish_announce_locked(server, target, sending=False)
+        return None, None
+
+    try:
+        clean, broken, wrong_key_type = blowcrypt_unpack(body, cipher)
+    except (ValueError, MalformedError):
+        fish_alert(fish_target_buffer(server, target),
+                   "Could not decrypt a message from %s/%s" % (server, target))
+        return None, None
+    clean = fish_clean_plaintext(clean)
+
+    fish_announce_encrypted(server, target)
+    if broken:
+        fish_announce_broken(server, target)
+    if wrong_key_type:
+        fish_announce_wrong_key_type(server, target)
+
+    mode = "cbc" if body.split(" ", 1)[1].startswith("*") else "ecb"
+    if action:
+        clean = "\x01ACTION %s\x01" % clean
+    return clean, mode
+
+
+def fish_dh1080_received(server, nick, text):
+    """Handle a DH1080 key exchange notice from nick. Returns the new message."""
+    target = "%s/%s" % (server, nick)
+    folded = fish_folded_target(server, nick)
+    buffer = fish_target_buffer(server, nick)
+
+    if text.startswith("DH1080_FINISH ") and folded in fish_DH1080ctx:
+        ctx = fish_DH1080ctx.pop(folded)
+        try:
+            dh1080_unpack(text, ctx)
+            key = dh1080_secret(ctx)
+        except (ValueError, MalformedError):
+            fish_alert(buffer, "Key exchange with %s failed: invalid reply" % target)
+            return ""
+        msg = "Key exchange for %s successful" % target
+        if ctx.cbc:
+            msg += " (CBC mode)"
+        fish_alert(buffer, msg)
+        fish_set_key(buffer, server, nick, key)
+        return ""
+
+    if text.startswith("DH1080_INIT"):
+        ctx = DH1080Ctx()
+        try:
+            dh1080_unpack(" ".join(text.split()[0:3]), ctx)
+            key = dh1080_secret(ctx)
+        except (ValueError, MalformedError):
+            fish_alert(buffer, "Key exchange initiated by %s failed: invalid key" % target)
+            return ""
+        reply = dh1080_pack(ctx)
+
+        name = fish_key_name(server, nick)
+        old_key = fish_key_value(name) if name else None
+        msg = "Key exchange initiated by %s. Key set." % target
+        if ctx.cbc:
+            msg += " (CBC mode)"
+        fish_alert(buffer, msg)
+        if name and old_key != key:
+            fish_alert(buffer, "%sThe key for %s was REPLACED by this key exchange, "
+                       "initiated by them%s" % (
+                           weechat.color(weechat.config_color(fish_config_option["alert"])),
+                           target, weechat.color("chat")))
+
+        fish_command(buffer, "/mute notice -server %s %s %s" % (server, nick, reply),
+                     "mute,notice")
+        fish_set_key(buffer, server, nick, key)
+        return ""
+
+    return None
+
+
+def fish_modifier_in_cb(data, modifier, server, string):
+    """irc_in2_{privmsg,notice,topic,332}: decrypt received messages."""
+    if not isinstance(string, str):
+        return string
+    parsed = fish_parse(server, string)
+    command = parsed.get("command", "").upper()
+    text = parsed.get("text", "")
+    if parsed.get("pos_text", "-1") == "-1":
+        return string
+
+    if command in ("PRIVMSG", "NOTICE"):
+        nick = parsed.get("nick", "")
+        recipient = fish_param(parsed, 1)
+        if fish_is_self(server, recipient):
+            target = nick
+            if command == "NOTICE" and text.startswith("DH1080_") and nick:
+                new = fish_dh1080_received(server, nick, text)
+                if new is not None:
+                    return new
+        else:
+            # channel message, or own private message echoed by the server
+            target = recipient
+    elif command == "TOPIC":
+        target = fish_param(parsed, 1)
+    elif command == "332":
+        target = fish_param(parsed, 2)
+    else:
+        return string
+    if not target:
+        return string
+
+    if text.startswith("DH1080_"):
+        return string
+    clean, mode = fish_decrypt_text(server, target, text,
+                                    announce=command != "NOTICE")
+    if clean is None:
+        return string
+
+    if command in ("PRIVMSG", "NOTICE"):
+        # the marker is added on display (fish_line_cb), from this tag
+        return fish_add_tag(fish_splice(string, int(parsed["pos_text"]), clean),
+                            "fish=%s" % mode)
+    return fish_splice(string, int(parsed["pos_text"]), fish_mark(clean))
+
+#
+# OUTGOING MESSAGES
+#
+
+def fish_server_int(server, name, default):
+    hdata = weechat.hdata_get("irc_server")
+    ptr = weechat.hdata_get_list(hdata, "irc_servers")
+    while ptr:
+        if weechat.hdata_string(hdata, ptr, "name") == server:
+            return weechat.hdata_integer(hdata, ptr, name) or default
+        ptr = weechat.hdata_move(hdata, ptr, 1)
+    return default
+
+
+def fish_max_line_length(server):
+    """Max length of a message without tags, CRLF included (default 512)."""
+    option = weechat.config_get("irc.server.%s.split_msg_max_length" % server)
+    if not option or weechat.config_option_is_null(option):
+        option = weechat.config_get("irc.server_default.split_msg_max_length")
+    length = weechat.config_integer(option) if option else 0
+    return length if length > 0 else 512
+
+
+def fish_ciphertext_length(cipher, size):
+    """Length of the encrypted text (without "+OK ") for size plaintext bytes."""
+    blocks = (size + 7) // 8
+    if cipher.mode == Blowfish.MODE_ECB:
+        return blocks * 12
+    return 1 + 4 * ((8 + blocks * 8 + 2) // 3)
+
+
+def fish_split_plaintext(text, max_bytes):
+    """Split text in pieces of at most max_bytes UTF-8 bytes.
+
+    Cuts preferably at a space in the second half of a piece, never inside a
+    UTF-8 char.
+    """
+    pieces = []
+    while len(text.encode("utf-8")) > max_bytes:
+        size = 0
+        cut = 0
+        for i, char in enumerate(text):
+            size += len(char.encode("utf-8"))
+            if size > max_bytes:
+                break
+            cut = i + 1
+        space = text.rfind(" ", 0, cut)
+        if space > cut // 2:
+            cut = space + 1
+        pieces.append(text[:cut])
+        text = text[cut:]
+    pieces.append(text)
+    return pieces
+
+
+def fish_encrypt_lines(server, parsed, message, cipher, action):
+    """Encrypt the text of an outgoing message into one or more raw lines."""
+    # positions from irc_message_parse are byte offsets
+    raw = message.encode("utf-8")
+    pos_text = int(parsed["pos_text"])
+    pos_command = max(0, int(parsed.get("pos_command", "0")))
+    tags = raw[:pos_command].decode("utf-8")
+    command_part = raw[pos_command:pos_text].decode("utf-8")
+    if not command_part.endswith(":"):
+        command_part += ":"
+    text = parsed.get("text", "")
+    body = text[8:].rstrip("\x01") if action else text
+
+    nick = weechat.info_get("irc_nick", server)
+    prefix = 1 + len(nick.encode("utf-8")) + 1 \
+        + fish_server_int(server, "user_max_length", 10) + 1 \
+        + fish_server_int(server, "host_max_length", 63) + 1
+    budget = (fish_max_line_length(server) - 2 - prefix
+              - len(command_part.encode("utf-8")) - len("+OK ")
+              - (len("\x01ACTION \x01") if action else 0))
+    max_bytes = max(8, budget // 12 * 8)
+    while max_bytes > 8 and fish_ciphertext_length(cipher, max_bytes) > budget:
+        max_bytes -= 8
+
+    lines = []
+    for i, piece in enumerate(fish_split_plaintext(body, max_bytes)):
+        payload = blowcrypt_pack(piece, cipher)
+        if action:
+            payload = "\x01ACTION %s\x01" % payload
+        line_tags = tags
+        if i > 0 and "batch=" in tags:
+            # inside a multiline batch: the piece continues the same line
+            line_tags = "@draft/multiline-concat;" + tags[1:]
+        lines.append(line_tags + command_part + payload)
+    return "\n".join(lines)
+
+
+def fish_modifier_out_cb(data, modifier, server, string):
+    """irc_out_{privmsg,notice,topic}: encrypt sent messages.
+
+    Called after WeeChat split the message (and wrapped multi-line messages
+    in a BATCH: lines then start with "@batch=…"). The result may hold
+    several lines separated by "\\n": WeeChat sends them separately.
+    Fails closed: when a target has a key and the message can not be
+    encrypted, nothing is sent.
+    """
+    if not isinstance(string, str):
+        return string
+    parsed = fish_parse(server, string)
+    command = parsed.get("command", "").upper()
+    target = fish_param(parsed, 1)
+    if command not in ("PRIVMSG", "NOTICE", "TOPIC") or not target:
+        return string
+    if parsed.get("pos_text", "-1") == "-1":
+        # TOPIC without text: just a query of the topic
+        return string
+
+    name, cipher = fish_cipher(server, target)
+    if name is None:
+        if command == "PRIVMSG":
+            fish_announce_unencrypted(server, target)
+        return string
+
+    text = parsed.get("text", "")
+    if command == "NOTICE" and text.startswith("DH1080_"):
+        return string
+    action = text.startswith("\x01ACTION ") and text.endswith("\x01")
+    if text.startswith("\x01") and not action:
+        # other CTCP (VERSION, PING…): not encrypted, like other FiSH clients
+        return string
+    body = text[8:].rstrip("\x01") if action else text
+    if not body:
+        return string
+
+    if cipher is None:
+        fish_announce_locked(server, target, sending=True)
+        return ""
+
+    try:
+        if command == "TOPIC":
+            encrypted = fish_splice(string, int(parsed["pos_text"]),
+                                    blowcrypt_pack(text, cipher))
+        else:
+            encrypted = fish_encrypt_lines(server, parsed, string, cipher, action)
+    except Exception as err:
+        fish_alert(fish_target_buffer(server, target),
+                   "%sEncryption failed, message NOT sent%s (%s)" % (
+                       weechat.color(weechat.config_color(fish_config_option["alert"])),
+                       weechat.color("chat"), err))
+        return ""
+
+    fish_announce_encrypted(server, target)
+    return encrypted
+
+#
+# COMMANDS
+#
+
+def fish_cmd_blowkey(data, buffer, args):
+    tokens = [(m.group(0), m.start()) for m in re.finditer(r"\S+", args)]
+    if not tokens:
+        fish_list_keys(buffer)
+        return weechat.WEECHAT_RC_OK
+
+    subcommand = tokens[0][0]
+    server_name = None
+    ecb = False
+    i = 1
+    while i < len(tokens) and tokens[i][0] in ("-server", "-ecb"):
+        if tokens[i][0] == "-ecb":
+            ecb = True
+            i += 1
+        elif i + 1 < len(tokens):
+            server_name = tokens[i + 1][0]
+            i += 2
+        else:
+            fish_error(buffer, "missing server name after -server")
+            return weechat.WEECHAT_RC_ERROR
+    positional = tokens[i:]
+
+    if subcommand == "list":
+        fish_list_keys(buffer, server_name)
+        return weechat.WEECHAT_RC_OK
+
+    if subcommand == "genkey":
+        fish_print(buffer, "%s: genkey is deprecated: keys are now stored in "
+                   "WeeChat secured data; protect them with /secure passphrase"
+                   % SCRIPT_NAME)
+        return weechat.WEECHAT_RC_OK
+
+    if subcommand == "migrate":
+        remaining = fish_migrate(buffer)
+        if remaining == 0:
+            fish_print(buffer, "%s: all keys are stored in secured data" % SCRIPT_NAME)
+        return weechat.WEECHAT_RC_OK
+
+    if subcommand not in ("set", "show", "remove", "exchange"):
+        fish_error(buffer, "unknown subcommand \"%s\" (see /help blowkey)" % subcommand)
+        return weechat.WEECHAT_RC_ERROR
+
+    buffer_server, buffer_target = fish_buffer_target(buffer)
+    if server_name is None:
+        server_name = buffer_server or weechat.buffer_get_string(buffer, "localvar_server")
+    if not server_name:
+        fish_error(buffer, "no server: use -server <server> or run the command "
+                   "in a buffer of the server")
+        return weechat.WEECHAT_RC_ERROR
+
+    buffer_type = weechat.buffer_get_string(buffer, "localvar_type")
+
+    # target from the arguments, or the current channel/private buffer
+    if subcommand == "set":
+        if len(positional) == 1 and buffer_target:
+            target, key = buffer_target, positional[0][0]
+        elif len(positional) >= 2:
+            target, key = positional[0][0], args[positional[1][1]:].strip()
+        else:
+            fish_error(buffer, "missing arguments: /blowkey set [-server <server>] "
+                       "[<target>] <key>")
+            return weechat.WEECHAT_RC_ERROR
+    elif positional:
+        target = positional[0][0]
+    elif buffer_target and (subcommand != "exchange" or buffer_type == "private"):
+        target = buffer_target
+    else:
+        fish_error(buffer, "missing target (%s)" % (
+            "nick" if subcommand == "exchange" else "channel or nick"))
+        return weechat.WEECHAT_RC_ERROR
+
+    full_target = "%s/%s" % (server_name, target)
+
+    if subcommand == "set":
+        if fish_set_key(buffer, server_name, target, key):
+            fish_print(buffer, "set key for %s to %s" % (full_target, key))
+        return weechat.WEECHAT_RC_OK
+
+    if subcommand == "show":
+        name = fish_key_name(server_name, target)
+        if name is None:
+            fish_error(buffer, "could not find key for %s" % full_target)
+            return weechat.WEECHAT_RC_ERROR
+        key = fish_key_value(name)
+        fish_print(buffer, "key for %s is %s" % (
+            full_target, key if key is not None else "(locked in secured data)"))
+        return weechat.WEECHAT_RC_OK
+
+    if subcommand == "remove":
+        if not fish_remove_key(server_name, target):
+            fish_error(buffer, "could not find key for %s" % full_target)
+            return weechat.WEECHAT_RC_ERROR
+        fish_print(buffer, "removed key for %s" % full_target)
+        return weechat.WEECHAT_RC_OK
+
+    # exchange
+    cbc_mode = not ecb
+    fish_print(buffer, "Initiating %s DH1080 Exchange with %s" % (
+        "CBC" if cbc_mode else "ECB", full_target))
+    ctx = DH1080Ctx(cbc=cbc_mode)
+    fish_DH1080ctx[fish_folded_target(server_name, target)] = ctx
+    fish_command(buffer, "/mute -all notice -server %s %s %s" % (
+        server_name, target, dh1080_pack(ctx)), "mute,notice")
+    return weechat.WEECHAT_RC_OK
 
 
 def fish_list_keys(buffer, filterOnServer=None):
-    global fish_keys
+    fish_print(buffer, "\tFiSH Keys: form target(server): key")
 
-    weechat.prnt(buffer, "\tFiSH Keys: form target(server): key")
-
-    if len(fish_keys) == 0:
-        weechat.prnt(buffer, "NO KEYS!\n")
+    names = [name for name in sorted(fish_keys)
+             if not filterOnServer or
+             name.partition("/")[0].lower() == filterOnServer.lower()]
+    if not names and not fish_legacy_undecrypted:
+        fish_print(buffer, "NO KEYS!\n")
         return
 
-    for (target, key) in sorted(fish_keys.items()):
-        (server, nick) = target.split("/")
-        if filterOnServer and server != filterOnServer:
-            continue
-        weechat.prnt(buffer, "\t%s(%s): %s" % (nick, server, key))
+    for name in names:
+        server, _, nick = name.partition("/")
+        key = fish_key_value(name)
+        notes = []
+        if key is None:
+            key = "(locked in secured data)"
+        if name in fish_unsaved:
+            notes.append("not saved")
+        if name in fish_legacy_raw:
+            notes.append("not migrated")
+        fish_print(buffer, "\t%s(%s): %s%s" % (
+            nick, server, key, " [%s]" % ", ".join(notes) if notes else ""))
+    if fish_legacy_undecrypted:
+        fish_print(buffer, "\t%d key(s) still encrypted with fish.secure.key "
+                   "(locked): /secure decrypt, then /blowkey migrate"
+                   % len(fish_legacy_undecrypted))
 
 
-def fish_msg_w_marker(msg):
-    marker = weechat.config_string(fish_config_option["mark_encrypted"])
-    if weechat.config_string(fish_config_option["mark_position"]) == "end":
-        return "%s%s" % (msg, marker)
-    elif weechat.config_string(fish_config_option["mark_position"]) == "begin":
-        return "%s%s" % (marker, msg)
-    else:
-        return msg
+def fish_unload_cb():
+    fish_config_write()
 
+    return weechat.WEECHAT_RC_OK
 
-def fish_msg_wo_marker(msg):
-    marker = weechat.config_string(fish_config_option["mark_encrypted"])
-    if weechat.config_string(fish_config_option["mark_position"]) == "end":
-        return msg[0:-len(marker)]
-    elif weechat.config_string(fish_config_option["mark_position"]) == "begin":
-        return msg[len(marker):]
-    else:
-        return msg
 #
 # MAIN
 #
 
+def fish_main():
+    version = int(weechat.info_get("version_number", "") or 0)
+    if version < MIN_WEECHAT_VERSION:
+        weechat.prnt("", "%s%s: WeeChat >= 4.1.0 is required, the script is "
+                     "not active" % (weechat.prefix("error"), SCRIPT_NAME))
+        return
+
+    if not fish_config_init():
+        return
+    fish_config_read()
+
+    weechat.hook_command("blowkey", "Manage FiSH keys",
+            "list [-server <server>]"
+            " || set [-server <server>] [<target>] <key>"
+            " || remove [-server <server>] [<target>]"
+            " || show [-server <server>] [<target>]"
+            " || exchange [-server <server>] [-ecb] [<nick>]"
+            " || migrate",
+            "    list: list keys (also without arguments)\n"
+            "     set: set the key for a channel or nick; a key starting with "
+            "\"cbc:\" uses CBC mode, otherwise ECB\n"
+            "  remove: remove a key\n"
+            "    show: show a key\n"
+            "exchange: DH1080 key exchange with <nick> (CBC mode, -ecb for the "
+            "old ECB style)\n"
+            " migrate: move keys still stored in fish.conf (FiSH < 0.14) to "
+            "WeeChat secured data\n"
+            "  target: channel or nick; default is the current buffer\n"
+            "\n"
+            "Keys are stored in WeeChat secured data (see /help secure): set a "
+            "passphrase with /secure passphrase, otherwise sec.conf is plain "
+            "text. Lines displaying keys are never written in log files.\n"
+            "\n"
+            "Received DH1080 key exchanges are accepted automatically; please "
+            "read the source for a note about the security of DH1080.\n"
+            "\n"
+            "Bar item \"fish\" shows the encryption of the current buffer "
+            "(ecb, cbc or locked), also in buffer local variable \"fish\".\n"
+            "\n"
+            "Examples:\n"
+            "  /blowkey set -server libera #blowfish key\n"
+            "  /blowkey set cbc:key\n"
+            "  /blowkey remove #blowfish\n"
+            "  /blowkey show -server libera nick\n"
+            "  /blowkey list -server libera\n"
+            "  /blowkey exchange nick",
+            "list -server %(irc_servers)"
+            " || set -server %(irc_servers) %(irc_channel)|%(nicks)"
+            " || set %(irc_channel)|%(nicks)|-server"
+            " || remove -server %(irc_servers) %(irc_channel)|%(nicks)"
+            " || remove %(irc_channel)|%(nicks)|-server"
+            " || show -server %(irc_servers) %(irc_channel)|%(nicks)"
+            " || show %(irc_channel)|%(nicks)|-server"
+            " || exchange -server %(irc_servers) -ecb|%(nicks)"
+            " || exchange -ecb|%(nicks)|-server"
+            " || migrate",
+            "fish_cmd_blowkey", "")
+
+    for command in ("privmsg", "notice", "topic", "332"):
+        weechat.hook_modifier("irc_in2_%s" % command, "fish_modifier_in_cb", "")
+    for command in ("privmsg", "notice", "topic"):
+        weechat.hook_modifier("irc_out_%s" % command, "fish_modifier_out_cb", "")
+    weechat.hook_line("", "irc.*", "", "fish_line_cb", "")
+    weechat.hook_signal("buffer_closing", "fish_buffer_closing_cb", "")
+    weechat.hook_signal("buffer_opened", "fish_buffer_opened_cb", "")
+    for signal in ("buffer_switch", "window_switch"):
+        weechat.hook_signal(signal, "fish_bar_item_refresh_cb", "")
+    weechat.bar_item_new("(extra)fish", "fish_bar_item_cb", "")
+
+    fish_migrate()
+    fish_update_all_buffers()
+
+
 if (__name__ == "__main__" and import_ok and
         weechat.register(SCRIPT_NAME, SCRIPT_AUTHOR, SCRIPT_VERSION,
             SCRIPT_LICENSE, SCRIPT_DESC, "fish_unload_cb", "")):
-
-    weechat.hook_command("blowkey", "Manage FiSH keys",
-            "[list] | list [-server <server>] | [genkey] | set [-server <server>] [<target>] <key> "
-            "| remove [-server <server>] <target> "
-            "| exchange [-server <server>] [-ecb] [<nick>] "
-            "| show [-server <server>] <nick>",
-            "Add, change or remove key for target or perform DH1080\n"
-            "keyexchange with <nick>.\n"
-            "Target can be a channel or a nick.\n"
-            "\n"
-            "Without arguments this command lists all keys.\n"
-            "\n"
-            "Examples:\n"
-            "Set the key for a channel:   /blowkey set -server freenet #blowfish key\n"
-            "Remove the key:              /blowkey remove #blowfish\n"
-            "Set the key for a query:     /blowkey set nick key\n"
-            "Show a specific key:         /blowkey show -server freenet nick \n"
-            "List keys, filter on server: /blowkey list -server freenet\n"
-            "List all keys:               /blowkey\n"
-            "\n** stores keys in plaintext by default **\n\n"
-            "DH1080:                      /blowkey exchange nick\n"
-            "DH1080 (no CBC):             /blowkey exchange -ecb nick\n"
-            "\nPlease read the source for a note about DH1080 key exchange\n",
-            "list"
-            "|| genkey"
-            "|| list %(irc_channel)|%(nicks)|-server %(irc_servers) %- "
-            "|| set %(irc_channel)|%(nicks)|-server %(irc_servers) %- "
-            "|| remove %(irc_channel)|%(nicks)|-server %(irc_servers) %- "
-            "|| show %(irc_channel)|%(nicks)|-server %(irc_servers) %- "
-            "|| exchange %(nick)|-server %(irc_servers) %-|-ecb",
-            "fish_cmd_blowkey", "")
-
-    fish_config_init()
-    fish_config_read()
-    fish_secure()
-
-    weechat.hook_modifier("irc_in_notice", "fish_modifier_in_notice_cb", "")
-    weechat.hook_modifier("irc_in_privmsg", "fish_modifier_in_privmsg_cb", "")
-    weechat.hook_modifier("irc_in_topic", "fish_modifier_in_topic_cb", "")
-    weechat.hook_modifier("irc_in_332", "fish_modifier_in_332_cb", "")
-    weechat.hook_modifier("irc_out_privmsg", "fish_modifier_out_privmsg_cb", "")
-    weechat.hook_modifier("irc_out_topic", "fish_modifier_out_topic_cb", "")
-    weechat.hook_modifier("input_text_for_buffer", "fish_modifier_input_text", "")
-    weechat.hook_config("fish.secure.key", "fish_secure_key_cb", "")
-    weechat.hook_signal("buffer_closing", "fish_buffer_closing_cb", "")
+    fish_main()

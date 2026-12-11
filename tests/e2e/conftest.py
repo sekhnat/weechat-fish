@@ -33,6 +33,15 @@ def wait_until(predicate, timeout=10.0, what="condition"):
     raise AssertionError("timed out waiting for %s" % what)
 
 
+def load_fish():
+    """Import fish.py as a module (without WeeChat) for its crypto functions."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fish_under_test", FISH)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 class Ircd:
     def __init__(self, tmp, caps="", casemapping="rfc1459"):
         self.dir = tmp
@@ -48,6 +57,10 @@ class Ircd:
         wait_until(lambda: os.path.exists(port_file), what="ircd start")
         with open(port_file) as f:
             self.port = int(f.read())
+
+    def wait_received(self, predicate, timeout=10.0, what="line received by ircd"):
+        return wait_until(lambda: [l for l in self.received() if predicate(l)],
+                          timeout=timeout, what=what)
 
     def received(self):
         """Lines the server received from WeeChat."""
@@ -66,9 +79,13 @@ class Ircd:
 
 
 class Wee:
-    def __init__(self, tmp, ircd, setup=(), load_fish=True, env=None):
-        self.home = os.path.join(tmp, "weechat")
+    def __init__(self, tmp, ircd, home, setup=(), load_fish=True, env=None, files=None,
+                 nick="me"):
+        self.home = home
         os.makedirs(self.home, exist_ok=True)
+        for relpath, content in (files or {}).items():
+            with open(os.path.join(self.home, relpath), "w", encoding="utf-8") as f:
+                f.write(content)
         self.dump = os.path.join(tmp, "lines.jsonl")
         open(self.dump, "w").close()
         self.ircd = ircd
@@ -78,12 +95,13 @@ class Wee:
             "/set irc.server_default.anti_flood 0",
             "/python load %s" % os.path.join(HERE, "linedump.py"),
         ]
-        commands += list(setup)
         if load_fish:
             commands.append("/python load %s" % FISH)
+        commands += list(setup)
         commands += [
+            "/mute /server del test",  # left by a previous run on this home
             "/server add test 127.0.0.1/%d -notls" % ircd.port,
-            "/set irc.server.test.nicks me",
+            "/set irc.server.test.nicks %s" % nick,
         ]
         full_env = dict(os.environ, FISH_TEST_LINEDUMP=self.dump)
         full_env.pop("WEECHAT_HOME", None)
@@ -92,9 +110,8 @@ class Wee:
             [WEECHAT, "--dir", self.home, "--run-command", ";".join(commands)],
             env=full_env, stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        self.fifo = wait_until(
-            lambda: (glob.glob(os.path.join(self.home, "weechat_fifo_*")) or [None])[0],
-            what="weechat fifo")
+        fifo = os.path.join(self.home, "weechat_fifo_%d" % self.proc.pid)
+        self.fifo = wait_until(lambda: os.path.exists(fifo) and fifo, what="weechat fifo")
 
     def send(self, text, buffer=None):
         """Send text or a command, like typing it in `buffer` (fifo syntax).
@@ -146,13 +163,21 @@ class Wee:
 
 @pytest.fixture
 def make_env(tmp_path):
-    """Factory: make_env(caps=..., casemapping=..., setup=[...]) -> (wee, ircd)."""
+    """Factory: make_env(caps=..., casemapping=..., setup=[...]) -> (wee, ircd).
+
+    Each call gets its own ircd and work dir; pass home= to start a WeeChat
+    again on the home of a previous one (stop that one first), and
+    files={"fish.conf": ...} to create files in the home before start.
+    """
     started = []
 
     def factory(caps="", casemapping="rfc1459", setup=(), load_fish=True, env=None,
-                home=None):
-        ircd = Ircd(str(tmp_path), caps=caps, casemapping=casemapping)
-        wee = Wee(str(tmp_path), ircd, setup=setup, load_fish=load_fish, env=env)
+                home=None, files=None, nick="me"):
+        workdir = os.path.join(str(tmp_path), "env%d" % len(started))
+        os.makedirs(workdir)
+        ircd = Ircd(workdir, caps=caps, casemapping=casemapping)
+        wee = Wee(workdir, ircd, home or os.path.join(workdir, "weechat"),
+                  setup=setup, load_fish=load_fish, env=env, files=files, nick=nick)
         started.append((wee, ircd))
         return wee, ircd
 

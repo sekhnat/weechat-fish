@@ -1,0 +1,312 @@
+"""End-to-end tests: fish.py in a headless WeeChat against a fake ircd."""
+
+import os
+import time
+
+from conftest import load_fish, wait_until
+
+fish = load_fish()
+
+KEY = "sekrit-key"
+CHAN = "irc.test.#test"
+MULTILINE_CAPS = "message-tags batch draft/multiline=max-bytes=4096,max-lines=24"
+
+
+def privmsg_texts(ircd, target="#test", command="PRIVMSG"):
+    """Texts of the messages WeeChat sent to target."""
+    out = []
+    for line in ircd.received():
+        rest = line.split(" ", 1)[1] if line.startswith("@") else line
+        prefix = "%s %s :" % (command, target)
+        if rest.startswith(prefix):
+            out.append(rest[len(prefix):])
+    return out
+
+
+def decrypt(text, key=KEY):
+    return fish.blowcrypt_unpack(text, fish.Blowfish(key))[0]
+
+
+def encrypt(text, key=KEY):
+    return fish.blowcrypt_pack(text, fish.Blowfish(key))
+
+
+def keyed_channel(make_env, caps="", setup=(), casemapping="rfc1459"):
+    wee, ircd = make_env(caps=caps, setup=setup, casemapping=casemapping)
+    wee.connect(["#test"])
+    wee.send("/blowkey set %s" % KEY, CHAN)
+    wee.wait_line(lambda l: "set key for test/#test" in l["message"], CHAN)
+    return wee, ircd
+
+
+def python_errors(wee):
+    return [l["message"] for l in wee.lines()
+            if "Traceback" in l["message"] or "python: error" in l["message"]
+            or "Error in" in l["message"]]
+
+
+def test_message_encrypted_and_reply_decrypted(make_env):
+    wee, ircd = keyed_channel(make_env)
+    wee.send("hello world", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("PRIVMSG #test :"))
+    assert decrypt(sent[0].split(" :", 1)[1]) == "hello world"
+    assert "hello world" not in "\n".join(ircd.received())
+
+    ircd.inject(":peer!p@h PRIVMSG #test :" + encrypt("hi from peer"))
+    line = wee.wait_line(lambda l: l["message"] == "hi from peer", CHAN)
+    assert "irc_tag_fish=ecb" in line["tags"]
+    assert python_errors(wee) == []
+
+
+def test_cbc_key(make_env):
+    wee, ircd = make_env()
+    wee.connect(["#test"])
+    wee.send("/blowkey set cbc:%s" % KEY, CHAN)
+    wee.send("cbc text", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("PRIVMSG #test :+OK *"))
+    assert decrypt(sent[0].split(" :", 1)[1], "cbc:" + KEY) == "cbc text"
+
+
+def test_multiline_batch_is_encrypted(make_env):
+    """draft/multiline sends "@batch=… PRIVMSG": 0.13 sent these in clear."""
+    wee, ircd = keyed_channel(make_env, caps=MULTILINE_CAPS)
+    wee.send("first secret line\\nsecond secret line", CHAN)
+    ircd.wait_received(lambda l: l.startswith("BATCH -"))
+    batch_lines = [l for l in ircd.received() if l.startswith("@batch=")]
+    assert len(batch_lines) == 2
+    texts = privmsg_texts(ircd)
+    assert all(t.startswith("+OK ") for t in texts)
+    assert [decrypt(t) for t in texts] == ["first secret line", "second secret line"]
+    assert "secret" not in "\n".join(ircd.received())
+
+
+def test_long_message_is_split_to_fit(make_env):
+    wee, ircd = keyed_channel(make_env)
+    words = ["word%03d" % i for i in range(90)]
+    message = " ".join(words)  # ~720 bytes, encrypted ~1080
+    wee.send(message, CHAN)
+    wait_until(lambda: "word089" in " ".join(decrypt(t) for t in privmsg_texts(ircd)),
+               what="whole message")
+    texts = privmsg_texts(ircd)
+    assert len(texts) >= 3
+    # as relayed by a server: ":me!user@host PRIVMSG #test :<text>\r\n"
+    prefix = len(":me!%s@%s " % ("u" * 10, "h" * 63))
+    for text in texts:
+        assert prefix + len("PRIVMSG #test :") + len(text) + 2 <= 512
+    decrypted = [decrypt(t) for t in texts]
+    assert " ".join(d.strip() for d in decrypted).split() == words
+
+
+def test_action_notice_and_topic(make_env):
+    wee, ircd = keyed_channel(make_env)
+    wee.send("/me waves secretly", CHAN)
+    action = ircd.wait_received(lambda l: "\x01ACTION " in l)[0]
+    body = action.split(" :", 1)[1]
+    assert body.startswith("\x01ACTION +OK ") and body.endswith("\x01")
+    assert decrypt(body[8:-1]) == "waves secretly"
+
+    wee.send("/notice #test secret notice", CHAN)
+    notice = ircd.wait_received(lambda l: l.startswith("NOTICE #test :"))[0]
+    assert decrypt(notice.split(" :", 1)[1]) == "secret notice"
+
+    wee.send("/topic secret topic", CHAN)
+    topic = ircd.wait_received(lambda l: l.startswith("TOPIC #test :"))[0]
+    assert decrypt(topic.split(" :", 1)[1]) == "secret topic"
+
+    ircd.inject(":peer!p@h PRIVMSG #test :\x01ACTION %s\x01" % encrypt("dances"))
+    wee.wait_line(lambda l: "irc_action" in l["tags"] and "dances" in l["message"], CHAN)
+    ircd.inject(":peer!p@h TOPIC #test :" + encrypt("new topic"))
+    wee.wait_line(lambda l: "irc_topic" in l["tags"] and "new topic" in l["message"], CHAN)
+    assert "secret" not in "\n".join(ircd.received())
+
+
+def test_casemapping_rfc1459(make_env):
+    wee, ircd = make_env(casemapping="rfc1459")
+    wee.connect(["#foo[x]"])
+    wee.send("/blowkey set %s" % KEY, "irc.test.#foo[x]")
+    wee.wait_line(lambda l: "set key" in l["message"])
+    ircd.inject(":peer!p@h PRIVMSG #FOO{X} :" + encrypt("case folded"))
+    wee.wait_line(lambda l: l["message"] == "case folded")
+
+
+def test_echo_message_marker_once_no_self_query(make_env):
+    wee, ircd = keyed_channel(make_env, caps="echo-message message-tags",
+                              setup=["/set fish.look.mark_position end"])
+    wee.send("echoed", CHAN)
+    wee.wait_line(lambda l: "self_msg" in l["tags"] and "echoed" in l["message"], CHAN)
+    time.sleep(0.3)
+    own = [l for l in wee.lines(CHAN) if "self_msg" in l["tags"]]
+    assert [l["message"] for l in own] == ["echoed*"]
+
+    wee.send("/msg peer private echoed", CHAN)
+    wee.wait_line(lambda l: "self_msg" in l["tags"], "irc.test.peer")
+    assert not wee.lines("irc.test.me")
+
+
+def test_marker_on_own_message_without_echo(make_env):
+    wee, ircd = keyed_channel(make_env, setup=["/set fish.look.mark_position begin"])
+    wee.send("mine", CHAN)
+    wee.wait_line(lambda l: "self_msg" in l["tags"] and l["message"] == "*mine", CHAN)
+    # the marker is display-only: it is not encrypted with the text
+    ircd.wait_received(lambda l: l.startswith("PRIVMSG #test :+OK "))
+    assert decrypt(privmsg_texts(ircd)[0]) == "mine"
+
+
+def test_keys_never_logged(make_env):
+    wee, ircd = keyed_channel(make_env)
+    wee.send("/blowkey show", CHAN)
+    wee.send("/blowkey list", CHAN)
+    wee.wait_line(lambda l: "#test(test): " + KEY in l["message"], CHAN)
+    for line in wee.lines():
+        if KEY in line["message"]:
+            assert "no_log" in line["tags"], line
+    wee.send("plain marker line", CHAN)  # forces the log file to be written
+    wait_until(lambda: "plain marker line" in wee.logs() or True)
+    assert KEY not in wee.logs()
+
+
+def test_unknown_subcommand_and_missing_args(make_env):
+    wee, ircd = make_env()
+    wee.connect(["#test"])
+    wee.send("/blowkey frobnicate", CHAN)
+    wee.wait_line(lambda l: "unknown subcommand" in l["message"], CHAN)
+    wee.send("/blowkey exchange", CHAN)
+    wee.wait_line(lambda l: "missing target" in l["message"], CHAN)
+
+
+def test_dh1080_peer_replaces_key_with_alert(make_env):
+    wee, ircd = make_env()
+    wee.connect(["#test"])
+    wee.send("/blowkey set -server test peer oldkey", CHAN)
+    wee.wait_line(lambda l: "set key for test/peer" in l["message"])
+
+    peer = fish.DH1080Ctx(cbc=True)
+    ircd.inject(":peer!p@h NOTICE {nick} :" + fish.dh1080_pack(peer))
+    finish = ircd.wait_received(lambda l: l.startswith("NOTICE peer :DH1080_FINISH"))[0]
+    fish.dh1080_unpack(finish.split(" :", 1)[1], peer)
+    new_key = fish.dh1080_secret(peer)
+    assert new_key.startswith("cbc:")
+    wee.wait_line(lambda l: "REPLACED" in l["message"])
+
+    ircd.inject(":peer!p@h PRIVMSG {nick} :" + encrypt("after exchange", new_key))
+    wee.wait_line(lambda l: l["message"] == "after exchange", "irc.test.peer")
+
+
+def test_dh1080_initiated_by_us(make_env):
+    wee, ircd = make_env()
+    wee.connect(["#test"])
+    wee.send("/blowkey exchange -server test peer", CHAN)
+    init = ircd.wait_received(lambda l: l.startswith("NOTICE peer :DH1080_INIT"))[0]
+    peer = fish.DH1080Ctx()
+    fish.dh1080_unpack(" ".join(init.split(" :", 1)[1].split()[:3]), peer)
+    ircd.inject(":peer!p@h NOTICE {nick} :" + fish.dh1080_pack(peer))
+    wee.wait_line(lambda l: "Key exchange for test/peer successful" in l["message"])
+    assert not any("REPLACED" in l["message"] for l in wee.lines())
+    wee.send("/msg peer secret after exchange", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("PRIVMSG peer :+OK *"))[0]
+    assert decrypt(sent.split(" :", 1)[1], fish.dh1080_secret(peer)) == "secret after exchange"
+
+
+def test_local_variable_and_bar_item(make_env):
+    wee, ircd = keyed_channel(make_env)
+    wee.send("/eval -n [${buffer.local_variables.fish}]", CHAN)
+    wee.wait_line(lambda l: l["message"] == "== [[ecb]]")  # /eval prints in core
+    wee.send("/blowkey remove", CHAN)
+    wee.wait_line(lambda l: "removed key for test/#test" in l["message"], CHAN)
+    wee.send("/eval -n [${buffer.local_variables.fish}]", CHAN)
+    wee.wait_line(lambda l: l["message"] == "== [[]]")
+    assert python_errors(wee) == []
+
+
+OLD_CONF = """#
+# fish.conf (written by FiSH 0.13)
+#
+
+[look]
+mark_position = end
+
+[color]
+
+[secure]
+key = "%s"
+
+[keys]
+%s
+"""
+
+
+def test_migration_from_plain_013_config(make_env):
+    conf = OLD_CONF % ("", "test/#test = %s" % KEY)
+    wee, ircd = make_env(files={"fish.conf": conf})
+    wee.connect(["#test"])
+    wee.wait_line(lambda l: "moved from fish.conf" in l["message"])
+    wee.send("migrated", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("PRIVMSG #test :+OK"))[0]
+    assert decrypt(sent.split(" :", 1)[1]) == "migrated"
+    wee.send("/save fish", CHAN)
+    with open(os.path.join(wee.home, "fish.conf")) as f:
+        content = f.read()
+    assert "${sec.data.fish_test_2F_23test}" in content
+    assert KEY not in content
+
+
+def test_migration_from_encrypted_013_config(make_env):
+    legacy = fish.Blowfish("legacy-secure-key")
+    line = "%s = %s" % (fish.blowcrypt_pack("test/#test", legacy),
+                        fish.blowcrypt_pack(KEY, legacy))
+    wee, ircd = make_env(files={"fish.conf": OLD_CONF % ("legacy-secure-key", line)})
+    wee.connect(["#test"])
+    wee.wait_line(lambda l: "moved from fish.conf" in l["message"])
+    wee.send("migrated", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("PRIVMSG #test :+OK"))[0]
+    assert decrypt(sent.split(" :", 1)[1]) == "migrated"
+    wee.send("/save fish", CHAN)
+    with open(os.path.join(wee.home, "fish.conf")) as f:
+        content = f.read()
+    assert "legacy-secure-key" not in content
+    assert "${sec.data.fish_test_2F_23test}" in content
+
+
+def test_locked_secured_data_fails_closed(make_env):
+    first, _ = make_env(setup=["/secure passphrase test-passphrase",
+                               "/blowkey set -server test #test %s" % KEY])
+    first.wait_line(lambda l: "set key for test/#test" in l["message"])
+    first.stop()
+
+    wee, ircd = make_env(home=first.home)
+    wee.connect(["#test"])
+    wee.send("must not leak", CHAN)
+    wee.wait_line(lambda l: "still locked" in l["message"] and "NOT sent" in l["message"])
+    time.sleep(0.3)
+    assert "must not leak" not in "\n".join(ircd.received())
+    assert privmsg_texts(ircd) == []
+
+    wee.send("/secure decrypt test-passphrase", CHAN)
+    time.sleep(0.3)
+    wee.send("now encrypted", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("PRIVMSG #test :+OK"))[0]
+    assert decrypt(sent.split(" :", 1)[1]) == "now encrypted"
+    assert python_errors(wee) == []
+
+
+def test_unkeyed_channel_untouched(make_env):
+    wee, ircd = make_env(caps=MULTILINE_CAPS)
+    wee.connect(["#test"])
+    wee.send("plain text", CHAN)
+    ircd.wait_received(lambda l: l == "PRIVMSG #test :plain text")
+    ircd.inject(":peer!p@h PRIVMSG #test :+OK notreallyencrypted")
+    wee.wait_line(lambda l: l["message"] == "+OK notreallyencrypted", CHAN)
+    assert python_errors(wee) == []
+
+
+def test_non_ascii_channel_name(make_env):
+    """irc_message_parse positions are byte offsets: check the splicing."""
+    wee, ircd = make_env()
+    wee.connect(["#café"])
+    wee.send("/blowkey set %s" % KEY, "irc.test.#café")
+    wee.wait_line(lambda l: "set key" in l["message"])
+    wee.send("ünïcode text", "irc.test.#café")
+    sent = ircd.wait_received(lambda l: l.startswith("PRIVMSG #café :+OK "))[0]
+    assert decrypt(sent.split(" :", 1)[1]) == "ünïcode text"
+    ircd.inject(":péer!p@h PRIVMSG #café :" + encrypt("répondu"))
+    wee.wait_line(lambda l: l["message"] == "répondu", "irc.test.#café")

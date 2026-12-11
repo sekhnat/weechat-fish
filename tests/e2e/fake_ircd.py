@@ -88,6 +88,15 @@ class Client:
                 out_tags = tags if "message-tags" in self.caps else ""
                 self.send("%s:%s %s" % (out_tags + " " if out_tags else "",
                                         self.prefix, rest))
+            if cmd in ("PRIVMSG", "NOTICE") and len(parts) > 1:
+                # route to the other clients: all of them for a channel
+                for other in self.server.clients:
+                    if other is not self and (parts[1].startswith("#")
+                                              or other.nick.lower() == parts[1].lower()):
+                        other.send(":%s %s" % (self.prefix, rest))
+        elif cmd == "TOPIC" and len(parts) > 2:
+            for other in self.server.clients:
+                other.send(":%s %s" % (self.prefix, rest))
         elif cmd == "QUIT":
             self.writer.close()
 
@@ -112,6 +121,8 @@ class Server:
                 self.log.flush()
                 client.handle(line)
                 await writer.drain()
+        except ConnectionError:
+            pass
         finally:
             self.clients.remove(client)
 
