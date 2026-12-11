@@ -1,15 +1,24 @@
+# WeeChat >= 3.2 keeps scripts in its XDG data directory.
+# Override for a custom home, e.g.: make install WEECHAT_DATA_DIR=/path/to/dir
+WEECHAT_DATA_DIR ?= $(or $(WEECHAT_HOME),$(or $(XDG_DATA_HOME),$(HOME)/.local/share)/weechat)
+
+.PHONY: all install uninstall test lint
+
 all:
-	@gcc -c -fPIC blowfish.c -o blowfish.o
-	@gcc -shared -Wl,-soname,blowfish.so -o blowfish.so blowfish.o
-	@echo "Run 'make install' to copy blowfish.so and fish.py to ~/.weechat/python"
+	@echo "Nothing to build: fish.py is a single Python file."
+	@echo "Run 'make install' to install it in $(WEECHAT_DATA_DIR)/python"
 
 install:
-	@mkdir -p ~/.weechat/python
-	@install blowfish.so ~/.weechat/python
-	@install fish.py ~/.weechat/python
-	@echo "Run '/python load fish.py' inside weechat to start using the FiSH!"
-	
-clean:
-	@rm -f blowfish.so
-	@echo "Cleaned!"
-    
+	@mkdir -p "$(WEECHAT_DATA_DIR)/python/autoload"
+	@install -m 644 fish.py "$(WEECHAT_DATA_DIR)/python/fish.py"
+	@ln -sf ../fish.py "$(WEECHAT_DATA_DIR)/python/autoload/fish.py"
+	@echo "Installed. Run '/python load fish.py' inside WeeChat (it is autoloaded from now on)."
+
+uninstall:
+	@rm -f "$(WEECHAT_DATA_DIR)/python/autoload/fish.py" "$(WEECHAT_DATA_DIR)/python/fish.py"
+
+test:
+	python3 -m pytest tests
+
+lint:
+	ruff check fish.py tests
