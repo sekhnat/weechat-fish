@@ -315,3 +315,24 @@ make lint    # ruff
 
 GPL-3.0-or-later; see the header of `fish.py`. The Blowfish and DH1080 code is
 under an ISC-style license, also described there.
+
+## Credits
+
+This project builds on the work of the FiSH for WeeChat script and its
+maintainers:
+
+- [freshprince/weechat-fish](https://github.com/freshprince/weechat-fish):
+  the original script by David Flatz.
+- [franklincm/weechat-fish](https://github.com/franklincm/weechat-fish):
+  continued by Charles Franklin.
+- [mawashii/weechat-fish](https://github.com/mawashii/weechat-fish): the
+  version this project starts from, including CBC mode, IRCv3 support and
+  handling of cut-off messages.
+- [bioboy/FiSH-weechat](https://github.com/bioboy/FiSH-weechat): the Blowfish
+  implementation with 72-byte keys that the pure-Python version reproduces.
+
+Blowfish and DH1080 code by Bjorn Edstrom. Thanks to everyone who
+contributed: David Flatz, Charles Franklin, Markus Näsman, Marcin Kurczewski,
+Ricardo Ferreira, mawashii, hrxcodes, mumixam and jotosmurf.
+
+FiSH itself comes from [fish.secure.la](http://fish.secure.la/).
