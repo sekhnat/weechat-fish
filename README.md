@@ -15,6 +15,35 @@ clients.
 - **Built for WeeChat 4**: IRCv3 message tags, `draft/multiline`,
   `echo-message`, server `CASEMAPPING`, and long messages split to fit.
 
+## What's new in 0.14
+
+Compared with version 0.13 and earlier:
+
+| Area | 0.13 and earlier | 0.14 |
+| --- | --- | --- |
+| **Dependencies** | Compiled `blowfish.so` (C, via ctypes) plus PyCryptodome | A single pure-Python file; output is byte-identical to before |
+| **Installation** | Manual build; `~/.weechat/python` | No build step; WeeChat's XDG data directory, with autoload link |
+| **Multi-line messages** (`draft/multiline`) | Sent **in plain text** | Encrypted |
+| **Unexpected messages** | Lines the script couldn't parse were sent as they were | Fails closed: never sent unencrypted to a target with a key |
+| **Long messages** | Encrypted after WeeChat's split, then cut off by the server | Split so every encrypted line fits |
+| **Notices** to a target with a key | Sent in plain text | Encrypted |
+| **Actions** (`/me`) | Whole CTCP encrypted | `ACTION +OK …`, the usual FiSH format; the old format is still decrypted |
+| **Key storage** | `fish.conf`, in plain text or Blowfish-ECB with `fish.secure.key` | WeeChat secured data (AES-256), migrated automatically |
+| **Keys in log files** | `/blowkey set`, `show` and `list` were logged | Never logged |
+| **Secured data locked at startup** | The script unloaded itself | Stays loaded; works after `/secure decrypt` |
+| **DH1080 replacing a key** | Silent | Warning displayed |
+| **Nick and channel matching** | Python `lower()` | The server's `CASEMAPPING` |
+| **Parsing** | Regular expressions on raw bytes (`irc_in_*`) | WeeChat's IRC parser on decoded text (`irc_in2_*`), IRCv3 tags kept |
+| **Decrypted text** | Only `\n` removed | `\r`, `\n` and NUL removed, so decrypted text can't forge IRC lines |
+| **Encrypted-message marker** | Added to your input, then stripped before sending (damaged split messages) | Added on display only |
+| **Commands using nicks from the network** | Run as is | Run with an allow-list of commands |
+| **CBC edge cases** | Keys under 4 bytes refused; some cut-off lines undecryptable | Both work |
+| **Non-UTF-8 text** | Invalid bytes dropped | Shown as latin-1 |
+| **`/blowkey` errors** | Silent | Explains what is missing |
+| **Status display** | None | Bar item and buffer local variable `fish` |
+| **Configuration** | Unversioned; integer option with names | Versioned file, `enum` option (WeeChat ≥ 4.1) |
+| **Tests** | None | 234 automated tests: crypto vectors plus end-to-end runs in a headless WeeChat |
+
 ## Requirements
 
 - WeeChat **4.1** or newer, with the Python plugin
