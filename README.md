@@ -21,31 +21,140 @@ clients.
 
 ## Installation
 
-```sh
-make install
-```
+New to FiSH? Follow these steps. If you used an older version of this script,
+follow [Upgrading from an older version](#upgrading-from-an-older-version)
+instead: your keys are carried over.
 
-This copies `fish.py` to `~/.local/share/weechat/python/` and links it in
-`autoload/`, so it loads at every start. For another WeeChat directory:
+1. **Check your WeeChat version.** It must be 4.1 or newer:
 
-```sh
-make install WEECHAT_DATA_DIR=/path/to/weechat
-```
+   ```sh
+   weechat --version
+   ```
 
-Without `make`, copy `fish.py` to the `python/` directory of your WeeChat data
-directory (see `/debug dirs`). Then, in WeeChat:
+2. **Install the script.** From a clone of this repository:
 
-```
-/python load fish.py
-```
+   ```sh
+   make install
+   ```
+
+   This copies `fish.py` to `~/.local/share/weechat/python/` and links it in
+   `autoload/`, so it loads every time WeeChat starts. If your WeeChat uses
+   another directory (`/debug dirs` shows it), give it explicitly:
+
+   ```sh
+   make install WEECHAT_DATA_DIR=/path/to/weechat/data
+   ```
+
+   Without `make`, copy `fish.py` to the `python/` directory of your WeeChat
+   data directory, and optionally link it in `python/autoload/`.
+
+3. **Load it** in WeeChat (only needed this once, autoload does it afterwards):
+
+   ```
+   /python load fish.py
+   ```
+
+   You should see `python: registered script "fish"`.
+
+4. **Protect your keys with a passphrase**, if you don't have one for WeeChat
+   secured data yet. Without it, keys are stored in plain text in `sec.conf`:
+
+   ```
+   /secure passphrase <a passphrase>
+   ```
+
+## Upgrading from an older version
+
+Versions before 0.14 kept keys in `fish.conf` and needed a compiled
+`blowfish.so`. The new version moves the keys into WeeChat secured data the
+first time it loads, without changing them. Nothing is deleted: a key that
+can't be moved stays in `fish.conf` as it was.
+
+1. **Check your WeeChat version** (`weechat --version`): it must be 4.1 or
+   newer. On older versions the script doesn't start and leaves your files
+   alone.
+
+2. **Find your files.** In WeeChat, `/debug dirs` shows the config directory
+   (usually `~/.config/weechat/`, or `~/.weechat/` on older setups) and the
+   data directory, which holds the `python/` scripts.
+
+3. **Back up `fish.conf` and `sec.conf`.** Once converted, `fish.conf` can't
+   be read by the old script, so keep the original:
+
+   ```sh
+   cd ~/.config/weechat        # your config directory
+   cp fish.conf fish.conf.bak
+   cp sec.conf sec.conf.bak
+   ```
+
+4. **Set a passphrase for secured data**, unless you already use one. Do it
+   now, so your keys are encrypted from the moment they are moved:
+
+   ```
+   /secure passphrase <a passphrase>
+   ```
+
+5. **Stop the old script**:
+
+   ```
+   /python unload fish
+   ```
+
+   If you are bringing `fish.conf` from another machine, copy it into the
+   config directory now, after the unload (or while WeeChat isn't running):
+   the old script writes `fish.conf` when it unloads and would overwrite it.
+
+6. **Remove the old files** from the `python/` directory: `fish.py`,
+   `blowfish.so`, and the `fish.py` link in `python/autoload/`. The
+   PyCryptodome package is no longer needed either.
+
+7. **Install and load the new script**:
+
+   ```sh
+   make install
+   ```
+
+   ```
+   /python load fish.py
+   ```
+
+   WeeChat says that `fish.conf` was updated from version 1 to 2, then:
+
+   ```
+   O<  <n> FiSH key(s) moved from fish.conf to WeeChat secured data (see /secure)
+   ```
+
+8. **Check your keys**:
+
+   ```
+   /blowkey list
+   ```
+
+   Every key should be listed, none marked `[not migrated]`. These lines are
+   never written to log files. You can also see them with `/secure` (press
+   `Alt+v` to show the values).
+
+9. **Send a test message** in an encrypted channel or query. You should see
+   `Messages to/from … are encrypted`.
+
+10. **Keep `fish.conf.bak`** somewhere safe: it is the only copy your old
+    version can read.
+
+### If something goes wrong
+
+- **"FiSH keys are encrypted with fish.secure.key … still locked"**, or **"key(s)
+  could not be moved to secured data (locked?)"**: secured data wasn't
+  unlocked when the script loaded. Run `/secure decrypt <passphrase>`, then
+  `/blowkey migrate`.
+- **"could not decrypt a key of fish.conf with fish.secure.key"**: that line
+  is left untouched in `fish.conf`. Check `fish.secure.key`, then run
+  `/blowkey migrate` again.
+- **"WeeChat >= 4.1.0 is required"**: upgrade WeeChat. Your files have not
+  been changed.
+- **Going back to the old version**: unload the script, restore
+  `fish.conf.bak` (and `sec.conf.bak`), then reinstall the old script.
 
 ## Quick start
-
-Protect your secured data first (otherwise `sec.conf` is stored as plain text):
-
-```
-/secure passphrase <a passphrase>
-```
 
 Set a key for the current channel or private buffer:
 
@@ -118,11 +227,7 @@ says so, until you run:
 
 Keys found in `fish.conf` (stored in plain text, or encrypted with the old
 `fish.secure.key` option) are moved to secured data automatically when the
-script loads. If they can't be moved yet because secured data is locked, run
-`/secure decrypt`, then `/blowkey migrate`.
-
-The converted `fish.conf` can no longer be read by older versions of the
-script. WeeChat displays a notice about this when it converts the file.
+script loads. See [Upgrading from an older version](#upgrading-from-an-older-version).
 
 ## Display
 
