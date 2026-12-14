@@ -45,7 +45,7 @@ class Client:
         self.numeric("002", ":Your host is %s" % SERVER)
         self.numeric("003", ":This server was created today")
         self.numeric("004", "%s fake-1 io ntklb" % SERVER)
-        self.numeric("005", "CASEMAPPING=%s CHANTYPES=# PREFIX=(ov)@+ "
+        self.numeric("005", "CASEMAPPING=%s CHANTYPES=# PREFIX=(ov)@+ STATUSMSG=@+ "
                             "NICKLEN=30 :are supported by this server"
                      % self.server.casemapping)
         self.numeric("422", ":MOTD File is missing")

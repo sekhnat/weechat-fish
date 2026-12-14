@@ -901,6 +901,20 @@ def dh1080_parse(msg):
     return cmd, public_raw, cbc
 
 
+def dh1080_peer_public(msg):
+    """Returns (cmd, public, cbc) of a DH1080 message; MalformedError if invalid."""
+    try:
+        cmd, public_raw, cbc = dh1080_parse(msg)
+        public = bytes2int(dh1080_b64decode(public_raw))
+    except Exception:
+        raise MalformedError
+    if not 1 < public < p_dh1080:
+        raise MalformedError
+    # Not validated per RFC 2631 (see RFC 2785): no other DH1080
+    # implementation checks it, so the key is used anyway.
+    return cmd, public, cbc
+
+
 def dh1080_unpack(msg, ctx):
     """."""
     if not msg.startswith("DH1080_"):
@@ -910,43 +924,18 @@ def dh1080_unpack(msg, ctx):
         if not msg.startswith("DH1080_INIT"):
             raise MalformedError
         ctx.state = 1
-        try:
-            cmd, public_raw, cbc = dh1080_parse(msg)
-            if cbc or cmd == "DH1080_INIT_CBC":
-                ctx.cbc = True
-
-            public = bytes2int(dh1080_b64decode(public_raw))
-
-            if not 1 < public < p_dh1080:
-                raise MalformedError
-
-            # Not validated per RFC 2631 (see RFC 2785): no other DH1080
-            # implementation checks it, so the key is used anyway.
-
-            ctx.secret = pow(public, ctx.private, p_dh1080)
-        except Exception:
-            raise MalformedError
-
+        cmd, public, cbc = dh1080_peer_public(msg)
+        if cbc or cmd == "DH1080_INIT_CBC":
+            ctx.cbc = True
     elif ctx.state == 1:
         if not msg.startswith("DH1080_FINISH "):
             raise MalformedError
-        ctx.state = 1
-        try:
-            cmd, public_raw, cbc = dh1080_parse(msg)
-            ctx.cbc = cbc
+        cmd, public, cbc = dh1080_peer_public(msg)
+        ctx.cbc = cbc
+    else:
+        raise MalformedError
 
-            public = bytes2int(dh1080_b64decode(public_raw))
-
-            if not 1 < public < p_dh1080:
-                raise MalformedError
-
-            # Not validated per RFC 2631 (see RFC 2785): no other DH1080
-            # implementation checks it, so the key is used anyway.
-
-            ctx.secret = pow(public, ctx.private, p_dh1080)
-        except Exception:
-            raise MalformedError
-
+    ctx.secret = pow(public, ctx.private, p_dh1080)
     return True
 
 
@@ -1045,6 +1034,20 @@ def fish_folded_target(server, target):
 def fish_is_self(server, nick):
     own = weechat.info_get("irc_nick", server)
     return bool(own) and fish_casefold(server, own) == fish_casefold(server, nick)
+
+
+def fish_strip_statusmsg(server, target):
+    """Channel of a STATUSMSG target ("@#chan" -> "#chan"), else target.
+
+    Messages to "@#chan" are sent to the ops of #chan: they use its key.
+    """
+    prefixes = weechat.info_get("irc_server_isupport_value",
+                                "%s,STATUSMSG" % server) or "@+"
+    channel = target.lstrip(prefixes)
+    if channel != target and channel and \
+            weechat.info_get("irc_is_channel", "%s,%s" % (server, channel)) == "1":
+        return channel
+    return target
 
 
 def fish_parse(server, message):
@@ -1516,9 +1519,28 @@ def fish_dh1080_received(server, nick, text):
         return ""
 
     if text.startswith("DH1080_INIT"):
+        init = " ".join(text.split()[0:3])
+        pending = fish_DH1080ctx.get(folded)
+        if pending is not None:
+            # Both sides started an exchange at the same time: answering
+            # theirs and finishing ours would leave each side with another
+            # key. The larger public value wins: its exchange goes on, the
+            # other side drops its own and answers.
+            try:
+                theirs = dh1080_peer_public(init)[1]
+            except MalformedError:
+                fish_alert(buffer, "Key exchange initiated by %s failed: invalid key"
+                           % target)
+                return ""
+            if pending.public > theirs:
+                fish_alert(buffer, "Key exchange with %s: both sides started one, "
+                           "waiting for the reply to ours" % target)
+                return ""
+            del fish_DH1080ctx[folded]
+
         ctx = DH1080Ctx()
         try:
-            dh1080_unpack(" ".join(text.split()[0:3]), ctx)
+            dh1080_unpack(init, ctx)
             key = dh1080_secret(ctx)
         except (ValueError, MalformedError):
             fish_alert(buffer, "Key exchange initiated by %s failed: invalid key" % target)
@@ -1566,7 +1588,7 @@ def fish_modifier_in_cb(data, modifier, server, string):
                     return new
         else:
             # channel message, or own private message echoed by the server
-            target = recipient
+            target = fish_strip_statusmsg(server, recipient)
     elif command == "TOPIC":
         target = fish_param(parsed, 1)
     elif command == "332":
@@ -1697,6 +1719,9 @@ def fish_modifier_out_cb(data, modifier, server, string):
     target = fish_param(parsed, 1)
     if command not in ("PRIVMSG", "NOTICE", "TOPIC") or not target:
         return string
+    if command != "TOPIC":
+        # the raw line keeps "@#chan" as recipient: only the text changes
+        target = fish_strip_statusmsg(server, target)
     if parsed.get("pos_text", "-1") == "-1":
         # TOPIC without text: just a query of the topic
         return string

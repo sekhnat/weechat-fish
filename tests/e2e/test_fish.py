@@ -3,6 +3,8 @@
 import os
 import time
 
+import pytest
+
 from conftest import load_fish, wait_until
 
 fish = load_fish()
@@ -310,3 +312,70 @@ def test_non_ascii_channel_name(make_env):
     assert decrypt(sent.split(" :", 1)[1]) == "ünïcode text"
     ircd.inject(":péer!p@h PRIVMSG #café :" + encrypt("répondu"))
     wee.wait_line(lambda l: l["message"] == "répondu", "irc.test.#café")
+
+
+def test_statusmsg_target_uses_channel_key(make_env):
+    """/msg @#chan and /wallchops reach the ops of #chan: they use its key."""
+    wee, ircd = keyed_channel(make_env)
+    wee.send("/msg @#test for ops", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("PRIVMSG @#test :"))[0]
+    assert decrypt(sent.split(" :", 1)[1]) == "for ops"
+    wee.send("/wallchops wall text", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("NOTICE @#test :"))[0]
+    assert decrypt(sent.split(" :", 1)[1]) == "wall text"
+    received = "\n".join(ircd.received())
+    assert "for ops" not in received and "wall text" not in received
+
+    ircd.inject(":peer!p@h PRIVMSG @#test :" + encrypt("ops reply"))
+    line = wee.wait_line(lambda l: l["message"].endswith("@#test: ops reply"), CHAN)
+    assert "irc_tag_fish=ecb" in line["tags"]
+    assert python_errors(wee) == []
+
+
+@pytest.mark.parametrize("we_win", [True, False])
+@pytest.mark.parametrize("peer_breaks_ties", [True, False])
+def test_dh1080_simultaneous_exchanges_agree(make_env, we_win, peer_breaks_ties):
+    """Both sides start an exchange at once: they must end with the same key.
+
+    The larger public value wins. A peer without this rule answers every
+    INIT: it ends with the key of the last FINISH it receives.
+    """
+    wee, ircd = make_env()
+    wee.connect(["#test"])
+    wee.send("/blowkey exchange -server test peer", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("NOTICE peer :DH1080_INIT"))[0]
+    our_init = " ".join(sent.split(" :", 1)[1].split()[:3])
+    ours = fish.dh1080_peer_public(our_init)[1]
+
+    peer = fish.DH1080Ctx(cbc=True)
+    while (peer.public < ours) != we_win:
+        peer = fish.DH1080Ctx(cbc=True)
+    ircd.inject(":peer!p@h NOTICE {nick} :" + fish.dh1080_pack(peer))
+    if we_win:
+        wee.wait_line(lambda l: "waiting for the reply to ours" in l["message"])
+    else:
+        wee.wait_line(lambda l: "Key exchange initiated by test/peer" in l["message"])
+
+    peer_key = None
+    if we_win or not peer_breaks_ties:
+        # the peer answers our INIT
+        answer = fish.DH1080Ctx()
+        fish.dh1080_unpack(our_init, answer)
+        peer_key = fish.dh1080_secret(answer)
+        ircd.inject(":peer!p@h NOTICE {nick} :" + fish.dh1080_pack(answer))
+        if we_win:
+            wee.wait_line(lambda l: "Key exchange for test/peer successful" in l["message"])
+        else:
+            # our exchange was dropped: the FINISH is shown as is
+            wee.wait_line(lambda l: "DH1080_FINISH" in l["message"])
+    if not we_win:
+        # the peer receives our FINISH last
+        finish = ircd.wait_received(lambda l: l.startswith("NOTICE peer :DH1080_FINISH"))[0]
+        fish.dh1080_unpack(finish.split(" :", 1)[1], peer)
+        peer_key = fish.dh1080_secret(peer)
+    assert we_win != any(l.startswith("NOTICE peer :DH1080_FINISH") for l in ircd.received())
+
+    wee.send("/blowkey show -server test peer", CHAN)
+    line = wee.wait_line(lambda l: "key for test/peer is" in l["message"])
+    assert line["message"].rsplit(" ", 1)[1] == peer_key
+    assert python_errors(wee) == []
