@@ -50,9 +50,10 @@ Compared with version 0.13 and earlier:
 
 ## Installation
 
-New to FiSH? Follow these steps. If you used an older version of this script,
-follow [Upgrading from an older version](#upgrading-from-an-older-version)
-instead: your keys are carried over.
+New to FiSH? Follow these steps. If you used version 0.13 or earlier of this
+script, follow [Upgrading from 0.13 or earlier](#upgrading-from-013-or-earlier)
+instead: your keys are carried over. If you already run this version, see
+[Updating](#updating).
 
 1. **Check your WeeChat version.** It must be 4.1 or newer:
 
@@ -92,7 +93,44 @@ instead: your keys are carried over.
    /secure passphrase <a passphrase>
    ```
 
-## Upgrading from an older version
+## Updating
+
+To install newer commits of this repository over a version you already run
+(0.14 or later). Your keys and settings are kept: they are in secured data and
+`fish.conf`, which updating doesn't change.
+
+1. **Get the new code** in your clone of this repository:
+
+   ```sh
+   git pull
+   ```
+
+2. **Install it**, with the same command as the first time (including
+   `WEECHAT_DATA_DIR=…` if you gave one):
+
+   ```sh
+   make install
+   ```
+
+   Without `make`, copy `fish.py` over the one in the `python/` directory of
+   your WeeChat data directory.
+
+3. **Reload it** in WeeChat, so the running script is replaced by the new
+   file:
+
+   ```
+   /python reload fish
+   ```
+
+   You should see `python: script "fish" unloaded`, then
+   `python: registered script "fish"`.
+
+The version number shown when the script loads doesn't change with every
+commit; `git log -1 --oneline` in your clone shows which commit you
+installed. A key exchange still in progress when you reload is lost: start it
+again with `/blowkey exchange`.
+
+## Upgrading from 0.13 or earlier
 
 Versions before 0.14 kept keys in `fish.conf` and needed a compiled
 `blowfish.so`. The new version moves the keys into WeeChat secured data the
@@ -256,7 +294,7 @@ says so, until you run:
 
 Keys found in `fish.conf` (stored in plain text, or encrypted with the old
 `fish.secure.key` option) are moved to secured data automatically when the
-script loads. See [Upgrading from an older version](#upgrading-from-an-older-version).
+script loads. See [Upgrading from 0.13 or earlier](#upgrading-from-013-or-earlier).
 
 ## Display
 
