@@ -379,3 +379,86 @@ def test_dh1080_simultaneous_exchanges_agree(make_env, we_win, peer_breaks_ties)
     line = wee.wait_line(lambda l: "key for test/peer is" in l["message"])
     assert line["message"].rsplit(" ", 1)[1] == peer_key
     assert python_errors(wee) == []
+
+
+def dh1080_env(make_env, accept):
+    wee, ircd = make_env(setup=["/set fish.secure.dh1080_accept %s" % accept])
+    wee.connect(["#test"])
+    return wee, ircd
+
+
+def peer_starts_exchange(ircd, cbc=True):
+    peer = fish.DH1080Ctx(cbc=cbc)
+    ircd.inject(":peer!p@h NOTICE {nick} :" + fish.dh1080_pack(peer))
+    return peer
+
+
+def sent_finish(ircd):
+    return [l for l in ircd.received() if l.startswith("NOTICE peer :DH1080_FINISH")]
+
+
+def shown_key(wee):
+    wee.send("/blowkey show -server test peer", CHAN)
+    line = wee.wait_line(lambda l: "key for test/peer is" in l["message"])
+    return line["message"].rsplit(" ", 1)[1]
+
+
+def test_dh1080_accept_new_only_keeps_existing_key(make_env):
+    wee, ircd = dh1080_env(make_env, "new_only")
+    wee.send("/blowkey set -server test peer oldkey", CHAN)
+    wee.wait_line(lambda l: "set key for test/peer" in l["message"])
+
+    peer_starts_exchange(ircd)
+    alert = wee.wait_line(lambda l: "Key exchange initiated by test/peer refused"
+                          in l["message"])
+    assert "new_only" in alert["message"]
+    assert sent_finish(ircd) == []
+    assert shown_key(wee) == "oldkey"
+    assert not any("REPLACED" in l["message"] for l in wee.lines())
+
+
+def test_dh1080_accept_new_only_accepts_nick_without_key(make_env):
+    wee, ircd = dh1080_env(make_env, "new_only")
+    peer = peer_starts_exchange(ircd)
+    finish = ircd.wait_received(lambda l: l.startswith("NOTICE peer :DH1080_FINISH"))[0]
+    fish.dh1080_unpack(finish.split(" :", 1)[1], peer)
+    wee.wait_line(lambda l: "Key exchange initiated by test/peer. Key set" in l["message"])
+    assert shown_key(wee) == fish.dh1080_secret(peer)
+
+
+def test_dh1080_accept_refuse(make_env):
+    wee, ircd = dh1080_env(make_env, "refuse")
+    peer_starts_exchange(ircd)
+    alert = wee.wait_line(lambda l: "Key exchange initiated by test/peer refused"
+                          in l["message"])
+    assert "refuse" in alert["message"]
+    assert sent_finish(ircd) == []
+    wee.send("/blowkey show -server test peer", CHAN)
+    wee.wait_line(lambda l: "could not find key for test/peer" in l["message"])
+
+    # exchanges we start still work
+    wee.send("/blowkey exchange -server test peer", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("NOTICE peer :DH1080_INIT"))[0]
+    answer = fish.DH1080Ctx()
+    fish.dh1080_unpack(" ".join(sent.split(" :", 1)[1].split()[:3]), answer)
+    ircd.inject(":peer!p@h NOTICE {nick} :" + fish.dh1080_pack(answer))
+    wee.wait_line(lambda l: "Key exchange for test/peer successful" in l["message"])
+    assert shown_key(wee) == fish.dh1080_secret(answer)
+    assert python_errors(wee) == []
+
+
+def test_dh1080_accept_refuse_allows_simultaneous_exchange(make_env):
+    """Their INIT that wins over our pending exchange is part of ours: accepted."""
+    wee, ircd = dh1080_env(make_env, "refuse")
+    wee.send("/blowkey exchange -server test peer", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("NOTICE peer :DH1080_INIT"))[0]
+    ours = fish.dh1080_peer_public(" ".join(sent.split(" :", 1)[1].split()[:3]))[1]
+    peer = fish.DH1080Ctx(cbc=True)
+    while peer.public < ours:
+        peer = fish.DH1080Ctx(cbc=True)
+    ircd.inject(":peer!p@h NOTICE {nick} :" + fish.dh1080_pack(peer))
+    finish = ircd.wait_received(lambda l: l.startswith("NOTICE peer :DH1080_FINISH"))[0]
+    fish.dh1080_unpack(finish.split(" :", 1)[1], peer)
+    wee.wait_line(lambda l: "Key exchange initiated by test/peer. Key set" in l["message"])
+    assert shown_key(wee) == fish.dh1080_secret(peer)
+    assert not any("refused" in l["message"] for l in wee.lines())

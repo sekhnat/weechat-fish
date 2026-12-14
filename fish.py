@@ -230,6 +230,15 @@ def fish_config_init():
         "(see /blowkey migrate); it is cleared once the keys are migrated",
         "", 0, 0, "", "", 0, "", "", "", "", "", "")
 
+    fish_config_option["dh1080_accept"] = weechat.config_new_option(
+        fish_config_file, fish_config_section["secure"], "dh1080_accept",
+        "enum", "DH1080 key exchanges started by others: always = accept them, "
+        "also when they replace a key; new_only = only for nicks without a "
+        "key; refuse = never (exchanges you start with /blowkey exchange "
+        "always work)",
+        "always|new_only|refuse",
+        0, 0, "always", "always", 0, "", "", "", "", "", "")
+
     # keys
     fish_config_section["keys"] = weechat.config_new_section(fish_config_file,
         "keys", 0, 0,
@@ -1497,6 +1506,17 @@ def fish_decrypt_text(server, target, text, announce=True):
     return clean, mode
 
 
+def fish_dh1080_refusal(server, nick):
+    """Why fish.secure.dh1080_accept refuses an exchange started by nick, or ""."""
+    accept = weechat.config_enum(fish_config_option["dh1080_accept"])
+    if accept == 2:
+        return "fish.secure.dh1080_accept is refuse"
+    if accept == 1 and fish_key_name(server, nick) is not None:
+        return ("it would replace your key for this nick and "
+                "fish.secure.dh1080_accept is new_only")
+    return ""
+
+
 def fish_dh1080_received(server, nick, text):
     """Handle a DH1080 key exchange notice from nick. Returns the new message."""
     target = "%s/%s" % (server, nick)
@@ -1536,7 +1556,17 @@ def fish_dh1080_received(server, nick, text):
                 fish_alert(buffer, "Key exchange with %s: both sides started one, "
                            "waiting for the reply to ours" % target)
                 return ""
+            # their exchange replaces ours: accepted whatever dh1080_accept
             del fish_DH1080ctx[folded]
+        else:
+            refusal = fish_dh1080_refusal(server, nick)
+            if refusal:
+                fish_alert(buffer, "%sKey exchange initiated by %s refused%s: %s. "
+                           "Run /blowkey exchange -server %s %s to exchange a key "
+                           "yourself." % (
+                               weechat.color(weechat.config_color(fish_config_option["alert"])),
+                               target, weechat.color("chat"), refusal, server, nick))
+                return ""
 
         ctx = DH1080Ctx()
         try:
@@ -1943,8 +1973,11 @@ def fish_main():
             "passphrase with /secure passphrase, otherwise sec.conf is plain "
             "text. Lines displaying keys are never written in log files.\n"
             "\n"
-            "Received DH1080 key exchanges are accepted automatically; please "
-            "read the source for a note about the security of DH1080.\n"
+            "DH1080 key exchanges started by others are accepted automatically, "
+            "also when they replace a key; to accept them only for nicks "
+            "without a key, or never: /set fish.secure.dh1080_accept "
+            "new_only|refuse. Please read the source for a note about the "
+            "security of DH1080.\n"
             "\n"
             "Bar item \"fish\" shows the encryption of the current buffer "
             "(ecb, cbc or locked), also in buffer local variable \"fish\".\n"

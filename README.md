@@ -31,7 +31,7 @@ Compared with version 0.13 and earlier:
 | **Key storage** | `fish.conf`, in plain text or Blowfish-ECB with `fish.secure.key` | WeeChat secured data (AES-256), migrated automatically |
 | **Keys in log files** | `/blowkey set`, `show` and `list` were logged | Never logged |
 | **Secured data locked at startup** | The script unloaded itself | Stays loaded; works after `/secure decrypt` |
-| **DH1080 replacing a key** | Silent | Warning displayed |
+| **DH1080 replacing a key** | Silent | Warning displayed; `fish.secure.dh1080_accept` can refuse it |
 | **Nick and channel matching** | Python `lower()` | The server's `CASEMAPPING` |
 | **Parsing** | Regular expressions on raw bytes (`irc_in_*`) | WeeChat's IRC parser on decoded text (`irc_in2_*`), IRCv3 tags kept |
 | **Decrypted text** | Only `\n` removed | `\r`, `\n` and NUL removed, so decrypted text can't forge IRC lines |
@@ -275,6 +275,33 @@ impersonate a nick, or an IRC operator in the middle, could take part in the
 exchange. For sensitive conversations, agree on a key through another channel
 and set it with `/blowkey set`.
 
+#### Accepting key exchanges
+
+Since exchanges started by others are accepted automatically, anyone using a
+nick can replace the key you have for it. The option
+`fish.secure.dh1080_accept` chooses which of these exchanges are accepted:
+
+```
+/set fish.secure.dh1080_accept always      # all of them, also when they replace a key (default)
+/set fish.secure.dh1080_accept new_only    # only for nicks you don't have a key for yet
+/set fish.secure.dh1080_accept refuse      # none
+```
+
+When an exchange is refused:
+
+- your key stays as it was;
+- nothing is sent back to the other person, so a flood of exchange requests
+  gets no replies and costs almost nothing;
+- an alert says why, and suggests `/blowkey exchange -server <server> <nick>`
+  to exchange a key yourself.
+
+Whatever the option, these are always accepted:
+
+- exchanges you start with `/blowkey exchange`, also when they replace a key;
+- an exchange the other side starts while yours with them is still waiting
+  for a reply. When both sides start one at the same time, one of the two
+  goes on and both end with the same key.
+
 ## Key storage
 
 Keys are stored in [WeeChat secured data](https://weechat.org/files/doc/weechat/stable/weechat_user.en.html#secured_data)
@@ -324,6 +351,7 @@ The marker is display-only and is never sent.
 | `fish.look.mark_encrypted` | `*` | The marker |
 | `fish.look.marker` | `O<` | Prefix of FiSH announcements |
 | `fish.color.alert` | `lightblue` | Color of FiSH announcements |
+| `fish.secure.dh1080_accept` | `always` | Key exchanges started by others: `always`, `new_only` (nicks without a key), `refuse` |
 
 ## What gets encrypted
 
