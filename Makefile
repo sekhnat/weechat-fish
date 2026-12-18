@@ -2,7 +2,7 @@
 # Override for a custom home, e.g.: make install WEECHAT_DATA_DIR=/path/to/dir
 WEECHAT_DATA_DIR ?= $(or $(WEECHAT_HOME),$(or $(XDG_DATA_HOME),$(HOME)/.local/share)/weechat)
 
-.PHONY: all install uninstall test lint
+.PHONY: all install uninstall test test-unit lint
 
 all:
 	@echo "Nothing to build: fish.py is a single Python file."
@@ -19,6 +19,10 @@ uninstall:
 
 test:
 	python3 -m pytest tests
+
+# unit and crypto tests only: no WeeChat needed
+test-unit:
+	python3 -m pytest tests/test_*.py
 
 lint:
 	ruff check fish.py tests
