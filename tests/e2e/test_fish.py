@@ -37,7 +37,9 @@ def keyed_channel(make_env, caps="", setup=(), casemapping="rfc1459"):
     wee, ircd = make_env(caps=caps, setup=setup, casemapping=casemapping)
     wee.connect(["#test"])
     wee.send("/blowkey set %s" % KEY, CHAN)
-    wee.wait_line(lambda l: "set key for test/#test" in l["message"], CHAN)
+    line = wee.wait_line(lambda l: "set key for test/#test" in l["message"], CHAN)
+    assert KEY not in line["message"]
+    assert "(fingerprint %s)" % fish.fish_key_fingerprint(KEY) in line["message"]
     return wee, ircd
 
 
@@ -156,9 +158,16 @@ def test_marker_on_own_message_without_echo(make_env):
 
 def test_keys_never_logged(make_env):
     wee, ircd = keyed_channel(make_env)
-    wee.send("/blowkey show", CHAN)
     wee.send("/blowkey list", CHAN)
-    wee.wait_line(lambda l: "#test(test): " + KEY in l["message"], CHAN)
+    hidden = wee.wait_line(lambda l: "#test(test): (hidden, fingerprint " in l["message"], CHAN)
+    assert KEY not in hidden["message"]
+    wee.send("/blowkey list -show", CHAN)
+    shown = wee.wait_line(lambda l: "#test(test): " + KEY in l["message"], CHAN)
+    assert "no_log" in shown["tags"]
+    wee.send("/blowkey show", CHAN)
+    shown = wee.wait_line(lambda l: l["message"] == "key for test/#test is " + KEY, CHAN)
+    wee.wait_line(lambda l: l["message"] == "fingerprint for test/#test: "
+                  + fish.fish_key_fingerprint(KEY), CHAN)
     for line in wee.lines():
         if KEY in line["message"]:
             assert "no_log" in line["tags"], line
@@ -569,4 +578,44 @@ def test_invalid_key_is_not_reported_as_locked(make_env):
     wee.wait_line(lambda l: "irc_privmsg" in l["tags"] and "+OK " in l["message"], CHAN)
     assert not any("still locked" in l["message"] or "/secure decrypt" in l["message"]
                    for l in wee.lines())
+    assert python_errors(wee) == []
+
+
+def test_list_options_in_any_order(make_env):
+    wee, ircd = keyed_channel(make_env)
+    for args in ("-show -server test", "-server test -show"):
+        wee.send("/blowkey list %s" % args, CHAN)
+    wait_until(lambda: len([l for l in wee.lines(CHAN)
+                            if "#test(test): " + KEY in l["message"]]) == 2,
+               what="two revealed lists")
+    wee.send("/blowkey list -x", CHAN)
+    wee.wait_line(lambda l: "usage: /blowkey list [-server <server>] [-show]" in l["message"],
+                  CHAN)
+    assert python_errors(wee) == []
+
+
+def test_cbc_key_fingerprint(make_env):
+    wee, ircd = make_env()
+    wee.connect(["#test"])
+    wee.send("/blowkey set cbc:%s" % KEY, CHAN)
+    line = wee.wait_line(lambda l: "set key for test/#test" in l["message"], CHAN)
+    assert line["message"].endswith(
+        "(fingerprint %s)" % fish.fish_key_fingerprint("cbc:" + KEY))
+    assert KEY not in line["message"]
+
+
+def test_show_invalid_key(make_env):
+    wee, ircd = make_env()
+    wee.connect(["#test"])
+    wee.send("/blowkey set cbc:", CHAN)
+    wee.wait_line(lambda l: "set key for test/#test" in l["message"], CHAN)
+    fp = fish.fish_key_fingerprint("cbc:")
+    wee.send("/blowkey list", CHAN)
+    wee.wait_line(lambda l: "#test(test): (invalid, fingerprint %s)" % fp in l["message"], CHAN)
+    wee.send("/blowkey list -show", CHAN)
+    wee.wait_line(lambda l: "#test(test): cbc: (fingerprint %s) [invalid]" % fp
+                  in l["message"], CHAN)
+    wee.send("/blowkey show", CHAN)
+    wee.wait_line(lambda l: l["message"] == "fingerprint for test/#test: " + fp, CHAN)
+    wee.wait_line(lambda l: l["message"] == "key for test/#test is cbc: [invalid key]", CHAN)
     assert python_errors(wee) == []

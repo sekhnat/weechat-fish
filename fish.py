@@ -1105,6 +1105,15 @@ def fish_secure_name(name):
     return "fish_" + "".join(out)
 
 
+def fish_key_fingerprint(key):
+    """Short identifier of a key, to compare keys without showing them.
+
+    The first 8 hex digits of the SHA-256 of the key as stored (with its
+    "cbc:" prefix). Not a secret, and too short to authenticate anything.
+    """
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()[:8]
+
+
 # status of a target's key (KeyInfo.status)
 KEY_NONE = "none"          # no key
 KEY_OK = "ok"              # usable key
@@ -1213,6 +1222,10 @@ class KeyStore:
         name = self.find_name(server, target, mapping)
         if name is None:
             return NO_KEY
+        return self.resolve_name(name, evaluate)
+
+    def resolve_name(self, name, evaluate):
+        """KeyInfo of a name in keys."""
         key = self.value(name, evaluate)
         if key is None:
             return KeyInfo(name, None, None, KEY_LOCKED)
@@ -1249,6 +1262,11 @@ def fish_key_info(server, target):
     """KeyInfo (status KEY_*) of the key for target on server."""
     return fish_store.resolve(server, target, fish_casemapping(server),
                               fish_eval_secured)
+
+
+def fish_name_info(name):
+    """KeyInfo (status KEY_*) of a name in fish_store."""
+    return fish_store.resolve_name(name, fish_eval_secured)
 
 
 def fish_store_secured(name, key):
@@ -1980,6 +1998,9 @@ def fish_cmd_blowkey(data, buffer, args):
         return weechat.WEECHAT_RC_OK
 
     subcommand = tokens[0][0]
+    if subcommand == "list":
+        return fish_cmd_list(buffer, [token for token, _ in tokens[1:]])
+
     server_name = None
     ecb = False
     i = 1
@@ -1994,10 +2015,6 @@ def fish_cmd_blowkey(data, buffer, args):
             fish_error(buffer, "missing server name after -server")
             return weechat.WEECHAT_RC_ERROR
     positional = tokens[i:]
-
-    if subcommand == "list":
-        fish_list_keys(buffer, server_name)
-        return weechat.WEECHAT_RC_OK
 
     if subcommand == "genkey":
         fish_print(buffer, "%s: genkey is deprecated: keys are now stored in "
@@ -2048,7 +2065,8 @@ def fish_cmd_blowkey(data, buffer, args):
 
     if subcommand == "set":
         if fish_set_key(buffer, server_name, target, key):
-            fish_print(buffer, "set key for %s to %s" % (full_target, key))
+            fish_print(buffer, "set key for %s (fingerprint %s)" % (
+                full_target, fish_key_fingerprint(key)))
         return weechat.WEECHAT_RC_OK
 
     if subcommand == "show":
@@ -2056,9 +2074,16 @@ def fish_cmd_blowkey(data, buffer, args):
         if name is None:
             fish_error(buffer, "could not find key for %s" % full_target)
             return weechat.WEECHAT_RC_ERROR
-        key = fish_key_value(name)
-        fish_print(buffer, "key for %s is %s" % (
-            full_target, key if key is not None else "(locked in secured data)"))
+        info = fish_name_info(name)
+        if info.status == KEY_LOCKED:
+            fish_print(buffer, "key for %s is (locked in secured data)" % full_target)
+            return weechat.WEECHAT_RC_OK
+        # the key stays the last word of its line (scripts read it)
+        fish_print(buffer, "fingerprint for %s: %s" % (
+            full_target, fish_key_fingerprint(info.key)))
+        fish_print(buffer, "key for %s is %s%s" % (
+            full_target, info.key,
+            " [invalid key]" if info.status == KEY_INVALID else ""))
         return weechat.WEECHAT_RC_OK
 
     if subcommand == "remove":
@@ -2079,7 +2104,27 @@ def fish_cmd_blowkey(data, buffer, args):
     return weechat.WEECHAT_RC_OK
 
 
-def fish_list_keys(buffer, filterOnServer=None):
+def fish_cmd_list(buffer, words):
+    """/blowkey list [-server <server>] [-show], options in any order."""
+    server_name = None
+    show = False
+    i = 0
+    while i < len(words):
+        if words[i] == "-show":
+            show = True
+            i += 1
+        elif words[i] == "-server" and i + 1 < len(words):
+            server_name = words[i + 1]
+            i += 2
+        else:
+            fish_error(buffer, "usage: /blowkey list [-server <server>] [-show]")
+            return weechat.WEECHAT_RC_ERROR
+    fish_list_keys(buffer, server_name, show)
+    return weechat.WEECHAT_RC_OK
+
+
+def fish_list_keys(buffer, filterOnServer=None, show=False):
+    """Print the keys: hidden (fingerprint only) unless show is True."""
     fish_print(buffer, "\tFiSH Keys: form target(server): key")
 
     names = [name for name in fish_store.names()
@@ -2091,16 +2136,24 @@ def fish_list_keys(buffer, filterOnServer=None):
 
     for name in names:
         server, _, nick = name.partition("/")
-        key = fish_key_value(name)
+        info = fish_name_info(name)
         notes = []
-        if key is None:
-            key = "(locked in secured data)"
+        if info.status == KEY_LOCKED:
+            shown = "(locked in secured data)"
+        elif show:
+            shown = "%s (fingerprint %s)" % (info.key, fish_key_fingerprint(info.key))
+            if info.status == KEY_INVALID:
+                notes.append("invalid")
+        else:
+            shown = "(%s, fingerprint %s)" % (
+                "invalid" if info.status == KEY_INVALID else "hidden",
+                fish_key_fingerprint(info.key))
         if name in fish_store.unsaved:
             notes.append("not saved")
         if name in fish_store.legacy_raw:
             notes.append("not migrated")
         fish_print(buffer, "\t%s(%s): %s%s" % (
-            nick, server, key, " [%s]" % ", ".join(notes) if notes else ""))
+            nick, server, shown, " [%s]" % ", ".join(notes) if notes else ""))
     if fish_store.legacy_undecrypted:
         fish_print(buffer, "\t%d key(s) still encrypted with fish.secure.key "
                    "(locked): /secure decrypt, then /blowkey migrate"
@@ -2128,17 +2181,18 @@ def fish_main():
     fish_config_read()
 
     weechat.hook_command("blowkey", "Manage FiSH keys",
-            "list [-server <server>]"
+            "list [-server <server>] [-show]"
             " || set [-server <server>] [<target>] <key>"
             " || remove [-server <server>] [<target>]"
             " || show [-server <server>] [<target>]"
             " || exchange [-server <server>] [-ecb] [<nick>]"
             " || migrate",
-            "    list: list keys (also without arguments)\n"
+            "    list: list keys, hidden (also without arguments); -show "
+            "reveals them\n"
             "     set: set the key for a channel or nick; a key starting with "
             "\"cbc:\" uses CBC mode, otherwise ECB\n"
             "  remove: remove a key\n"
-            "    show: show a key\n"
+            "    show: show a key and its fingerprint\n"
             "exchange: DH1080 key exchange with <nick> (CBC mode, -ecb for the "
             "old ECB style)\n"
             " migrate: move keys still stored in fish.conf (FiSH < 0.14) to "
@@ -2147,7 +2201,13 @@ def fish_main():
             "\n"
             "Keys are stored in WeeChat secured data (see /help secure): set a "
             "passphrase with /secure passphrase, otherwise sec.conf is plain "
-            "text. Lines displaying keys are never written in log files.\n"
+            "text. Lines displaying keys are never written in log files. A key "
+            "typed in /blowkey set is visible in the input line (and may stay in "
+            "the input history).\n"
+            "\n"
+            "A fingerprint (8 hex digits, the start of the key's SHA-256) tells "
+            "keys apart without showing them; it is too short to prove anything "
+            "about who holds the key.\n"
             "\n"
             "DH1080 key exchanges started by others are accepted automatically, "
             "also when they replace a key; to accept them only for nicks "
@@ -2164,9 +2224,10 @@ def fish_main():
             "  /blowkey set cbc:key\n"
             "  /blowkey remove #blowfish\n"
             "  /blowkey show -server libera nick\n"
-            "  /blowkey list -server libera\n"
+            "  /blowkey list -server libera -show\n"
             "  /blowkey exchange nick",
-            "list -server %(irc_servers)"
+            "list -server %(irc_servers) -show"
+            " || list -show -server %(irc_servers)"
             " || set -server %(irc_servers) %(irc_channel)|%(nicks)"
             " || set %(irc_channel)|%(nicks)|-server"
             " || remove -server %(irc_servers) %(irc_channel)|%(nicks)"

@@ -242,16 +242,28 @@ messages you receive are decrypted.
 
 | Command | Description |
 | --- | --- |
-| `/blowkey` or `/blowkey list [-server <server>]` | List keys |
+| `/blowkey` or `/blowkey list [-server <server>] [-show]` | List keys (hidden by default; `-show` reveals them) |
 | `/blowkey set [-server <server>] [<target>] <key>` | Set a key (`cbc:` prefix for CBC mode) |
-| `/blowkey show [-server <server>] [<target>]` | Show a key |
+| `/blowkey show [-server <server>] [<target>]` | Show a key and its fingerprint |
 | `/blowkey remove [-server <server>] [<target>]` | Remove a key |
 | `/blowkey exchange [-server <server>] [-ecb] [<nick>]` | DH1080 key exchange |
 | `/blowkey migrate` | Move keys stored in `fish.conf` to secured data |
 
 `<target>` is a channel or a nick. It defaults to the current buffer, and
-`-server` defaults to the current server. Lines that show keys are never
-written to log files. See `/help blowkey` for details.
+`-server` defaults to the current server. See `/help blowkey` for details.
+
+### Keys on screen
+
+- `/blowkey list` hides keys and shows a **fingerprint** for each: the first
+  8 hex digits of the key's SHA-256 (including a `cbc:` prefix). Compare
+  fingerprints with someone to check you have the same key without showing
+  it. A fingerprint is a convenience, not a proof: it is too short to
+  authenticate anything.
+- `/blowkey list -show` and `/blowkey show` reveal keys. `/blowkey set`
+  prints only the fingerprint.
+- Lines that show keys or fingerprints are never written to log files.
+- A key you type in `/blowkey set` is visible in WeeChat's input line, and may
+  stay in its input history.
 
 ### ECB and CBC
 
