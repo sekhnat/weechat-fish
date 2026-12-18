@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from conftest import load_fish, wait_until
+from conftest import FISH, load_fish, wait_until
 
 fish = load_fish()
 
@@ -462,3 +462,88 @@ def test_dh1080_accept_refuse_allows_simultaneous_exchange(make_env):
     wee.wait_line(lambda l: "Key exchange initiated by test/peer. Key set" in l["message"])
     assert shown_key(wee) == fish.dh1080_secret(peer)
     assert not any("refused" in l["message"] for l in wee.lines())
+
+
+def topic_lines(wee, text, buffer=CHAN):
+    return [l for l in wee.lines(buffer)
+            if "irc_332" in l["tags"] and text in l["message"]]
+
+
+def test_topic_changed_while_unloaded(make_env):
+    """A topic received while fish.py was not loaded is asked again on load."""
+    wee, ircd = keyed_channel(make_env)
+    wee.send("/python unload fish")
+    wee.wait_line(lambda l: "unloaded" in l["message"] and "fish" in l["message"])
+    ircd.inject(":peer!p@h TOPIC #test :" + encrypt("while away"))
+    wee.wait_line(lambda l: "irc_topic" in l["tags"] and "+OK " in l["message"], CHAN)
+    wee.send("/python load %s" % FISH)
+    ircd.wait_received(lambda l: l == "TOPIC #test")
+    wee.wait_line(lambda l: "irc_332" in l["tags"] and "while away" in l["message"], CHAN)
+    assert python_errors(wee) == []
+
+
+def test_topic_decrypted_after_key_set(make_env):
+    wee, ircd = make_env()
+    wee.connect(["#test"])
+    ircd.inject(":fake.ircd 332 {nick} #test :" + encrypt("set later"))
+    wee.wait_line(lambda l: "irc_332" in l["tags"] and "+OK " in l["message"], CHAN)
+    wee.send("/blowkey set %s" % KEY, CHAN)
+    wee.wait_line(lambda l: "irc_332" in l["tags"] and "set later" in l["message"], CHAN)
+    assert python_errors(wee) == []
+
+
+def test_topic_decrypted_after_secure_decrypt(make_env):
+    first, _ = make_env(setup=["/secure passphrase test-passphrase",
+                               "/blowkey set -server test #test %s" % KEY])
+    first.wait_line(lambda l: "set key for test/#test" in l["message"])
+    first.stop()
+
+    wee, ircd = make_env(home=first.home)
+    wee.connect(["#test"])
+    ircd.inject(":fake.ircd 332 {nick} #test :" + encrypt("was locked"))
+    wee.wait_line(lambda l: "still locked" in l["message"], CHAN)
+    wee.send("/secure decrypt test-passphrase", CHAN)
+    wee.wait_line(lambda l: "irc_332" in l["tags"] and "was locked" in l["message"], CHAN)
+    assert python_errors(wee) == []
+
+
+def test_no_topic_query_when_topic_is_fine(make_env):
+    wee, ircd = keyed_channel(make_env)
+    ircd.inject(":fake.ircd 332 {nick} #test :" + encrypt("fine"))
+    wee.wait_line(lambda l: "irc_332" in l["tags"] and "fine" in l["message"], CHAN)
+    wee.send("/python reload fish")
+    wait_until(lambda: len([l for l in wee.lines()
+                            if 'registered script "fish"' in l["message"]]) == 2,
+               what="reload")
+    time.sleep(0.5)
+    assert "TOPIC #test" not in ircd.received()
+    assert python_errors(wee) == []
+
+
+def test_plaintext_topic_warning(make_env):
+    wee, ircd = keyed_channel(make_env, setup=["/set fish.look.announce off"])
+    warning = "Channel test/#test is encrypted but its topic is plaintext"
+
+    ircd.inject(":fake.ircd 332 {nick} #test :plain topic")
+    wee.wait_line(lambda l: warning in l["message"], CHAN)
+    wee.wait_line(lambda l: "irc_332" in l["tags"] and "plain topic" in l["message"], CHAN)
+
+    ircd.inject(":peer!p@h TOPIC #test :changed in clear")
+    wait_until(lambda: len([l for l in wee.lines(CHAN) if warning in l["message"]]) == 2,
+               what="second warning")
+
+    ircd.inject(":fake.ircd 332 {nick} #test :" + encrypt("hidden"))
+    wee.wait_line(lambda l: "irc_332" in l["tags"] and "hidden" in l["message"], CHAN)
+    time.sleep(0.3)
+    assert len([l for l in wee.lines(CHAN) if warning in l["message"]]) == 2
+    assert not any("*not*" in l["message"] for l in wee.lines(CHAN))
+    assert python_errors(wee) == []
+
+
+def test_plaintext_topic_without_key_no_warning(make_env):
+    wee, ircd = make_env()
+    wee.connect(["#test"])
+    ircd.inject(":fake.ircd 332 {nick} #test :plain topic")
+    wee.wait_line(lambda l: "irc_332" in l["tags"] and "plain topic" in l["message"], CHAN)
+    time.sleep(0.3)
+    assert not any("plaintext" in l["message"] for l in wee.lines())

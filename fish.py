@@ -1082,6 +1082,11 @@ def fish_add_tag(message, tag):
     return "@%s %s" % (tag, message)
 
 
+def fish_is_ciphertext(text):
+    """True if text is FiSH (+OK) or Mircryption (mcps) ciphertext."""
+    return text.startswith("+OK ") or text.startswith("mcps ")
+
+
 def fish_clean_plaintext(text):
     """Remove chars that would let decrypted text forge IRC protocol lines."""
     return text.replace("\r", "").replace("\n", "").replace("\0", "")
@@ -1167,6 +1172,7 @@ def fish_set_key(buffer, server, target, key):
                        server, target, weechat.color("chat")))
     fish_config_write()
     fish_update_buffer(server, target)
+    fish_refresh_topics(server, target)
     return bool(ref)
 
 
@@ -1317,6 +1323,48 @@ def fish_update_all_buffers():
     weechat.bar_item_update("fish")
 
 
+def fish_refresh_topics(server=None, target=None):
+    """Ask the server again for topics WeeChat holds still encrypted.
+
+    Topics are decrypted only as they arrive: one received while fish.py was
+    not loaded, while its key was locked in secured data or before the key
+    was set stays "+OK ..." in WeeChat. The 332 reply to "TOPIC #chan" goes
+    through fish_modifier_in_cb, which decrypts it.
+    """
+    hdata_server = weechat.hdata_get("irc_server")
+    hdata_channel = weechat.hdata_get("irc_channel")
+    folded = fish_folded_target(server, target) if server and target else None
+    ptr_server = weechat.hdata_get_list(hdata_server, "irc_servers")
+    while ptr_server:
+        name = weechat.hdata_string(hdata_server, ptr_server, "name")
+        if (server is None or name == server) and \
+                weechat.hdata_integer(hdata_server, ptr_server, "is_connected"):
+            ptr_channel = weechat.hdata_pointer(hdata_server, ptr_server, "channels")
+            while ptr_channel:
+                channel = weechat.hdata_string(hdata_channel, ptr_channel, "name")
+                topic = weechat.hdata_string(hdata_channel, ptr_channel, "topic") or ""
+                if weechat.hdata_integer(hdata_channel, ptr_channel, "type") == 0 \
+                        and not weechat.hdata_integer(hdata_channel, ptr_channel, "part") \
+                        and fish_is_ciphertext(topic) \
+                        and (folded is None or fish_folded_target(name, channel) == folded) \
+                        and None not in fish_cipher(name, channel):
+                    fish_command("", "/quote -server %s TOPIC %s" % (name, channel),
+                                 "quote")
+                ptr_channel = weechat.hdata_move(hdata_channel, ptr_channel, 1)
+        ptr_server = weechat.hdata_move(hdata_server, ptr_server, 1)
+
+
+def fish_secure_decrypt_cb(data, buffer, command):
+    # runs before /secure decrypt: look at the topics once it is done
+    weechat.hook_timer(100, 0, 1, "fish_refresh_topics_timer_cb", "")
+    return weechat.WEECHAT_RC_OK
+
+
+def fish_refresh_topics_timer_cb(data, remaining_calls):
+    fish_refresh_topics()
+    return weechat.WEECHAT_RC_OK
+
+
 def fish_bar_item_cb(data, item, window, buffer, extra_info):
     state = fish_buffer_state(buffer)
     if not state:
@@ -1461,6 +1509,14 @@ def fish_announce_locked(server, target, sending):
                    server, target, weechat.color("chat"),
                    "message NOT sent" if sending else "message not decrypted"))
 
+
+def fish_announce_plaintext_topic(server, target):
+    """Always shown: a plaintext topic on a channel with a key is a leak."""
+    fish_alert(fish_target_buffer(server, target),
+               "%sChannel %s/%s is encrypted but its topic is plaintext%s" % (
+                   weechat.color(weechat.config_color(fish_config_option["alert"])),
+                   server, target, weechat.color("chat")))
+
 #
 # INCOMING MESSAGES
 #
@@ -1472,7 +1528,7 @@ def fish_decrypt_text(server, target, text, announce=True):
     """
     action = text.startswith("\x01ACTION ") and len(text) > 8
     body = text[8:].rstrip("\x01") if action else text
-    if not (body.startswith("+OK ") or body.startswith("mcps ")):
+    if not fish_is_ciphertext(body):
         # plain notices and CTCP requests are not worth an announcement
         if announce and not (text.startswith("\x01") and not action):
             fish_announce_unencrypted(server, target)
@@ -1630,6 +1686,13 @@ def fish_modifier_in_cb(data, modifier, server, string):
 
     if text.startswith("DH1080_"):
         return string
+    if command in ("TOPIC", "332"):
+        if not text.strip():
+            return string
+        if not fish_is_ciphertext(text):
+            if fish_cipher(server, target)[0] is not None:
+                fish_announce_plaintext_topic(server, target)
+            return string
     clean, mode = fish_decrypt_text(server, target, text,
                                     announce=command != "NOTICE")
     if clean is None:
@@ -2011,9 +2074,11 @@ def fish_main():
     for signal in ("buffer_switch", "window_switch"):
         weechat.hook_signal(signal, "fish_bar_item_refresh_cb", "")
     weechat.bar_item_new("(extra)fish", "fish_bar_item_cb", "")
+    weechat.hook_command_run("/secure decrypt*", "fish_secure_decrypt_cb", "")
 
     fish_migrate()
     fish_update_all_buffers()
+    fish_refresh_topics()
 
 
 if (__name__ == "__main__" and import_ok and

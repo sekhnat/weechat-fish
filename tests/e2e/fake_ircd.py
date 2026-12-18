@@ -1,8 +1,9 @@
 """Minimal IRC server for end-to-end tests of fish.py.
 
 It is not a real ircd: it registers clients, answers CAP negotiation, joins
-channels, echoes messages when echo-message is enabled, logs every line it
-receives and lets the test inject raw lines through a control socket.
+channels, echoes messages when echo-message is enabled, answers topic queries
+with the last topic it saw, logs every line it receives and lets the test
+inject raw lines through a control socket.
 
 Usage:
   python3 -I fake_ircd.py --port-file F --log L --control SOCK
@@ -95,8 +96,15 @@ class Client:
                                               or other.nick.lower() == parts[1].lower()):
                         other.send(":%s %s" % (self.prefix, rest))
         elif cmd == "TOPIC" and len(parts) > 2:
+            self.server.remember_topic(rest)
             for other in self.server.clients:
                 other.send(":%s %s" % (self.prefix, rest))
+        elif cmd == "TOPIC" and len(parts) == 2:
+            topic = self.server.topics.get(parts[1].lower())
+            if topic:
+                self.numeric("332", "%s :%s" % (parts[1], topic))
+            else:
+                self.numeric("331", "%s :No topic is set" % parts[1])
         elif cmd == "QUIT":
             self.writer.close()
 
@@ -107,6 +115,21 @@ class Server:
         self.casemapping = args.casemapping
         self.log = open(args.log, "a", encoding="utf-8", errors="surrogateescape")
         self.clients = []
+        self.topics = {}
+
+    def remember_topic(self, line):
+        """Keep the topic of a TOPIC or 332 line, to answer "TOPIC #chan"."""
+        words = line.split(" ")
+        if words and words[0].startswith(":"):
+            words = words[1:]
+        if len(words) > 2 and words[0].upper() == "TOPIC":
+            channel = words[1]
+        elif len(words) > 3 and words[0] == "332":
+            channel = words[2]
+        else:
+            return
+        text = line.split(" :", 1)[1] if " :" in line else ""
+        self.topics[channel.lower()] = text
 
     async def client_cb(self, reader, writer):
         client = Client(self, reader, writer)
@@ -136,6 +159,7 @@ class Server:
             if not raw:
                 break
             line = raw.decode("utf-8").rstrip("\r\n")
+            self.remember_topic(line)
             for client in self.clients:
                 client.send(line.replace("{nick}", client.nick))
                 await client.writer.drain()

@@ -361,6 +361,13 @@ The marker is display-only and is never sent.
   limit (`irc.server.*.split_msg_max_length`), instead of being cut off by the
   server.
 - CTCP requests other than `/me` (VERSION, PING…) are sent as usual.
+- Encrypted topics are decrypted as they arrive. A topic WeeChat still holds
+  encrypted (received while fish.py was not loaded, while secured data was
+  locked, or before the key was set) is asked again from the server when
+  fish.py is loaded, when the key is set and after `/secure decrypt`.
+- A plaintext topic on a channel with a key is shown as is, with a warning
+  that the channel is encrypted but its topic is not (on join and when
+  someone changes it).
 - Nicks and channels are matched using the server's `CASEMAPPING`, so a key
   for `#Chan[1]` also applies to `#chan{1}` on servers using `rfc1459`.
 
