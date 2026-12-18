@@ -69,6 +69,7 @@ import base64
 import hashlib
 import re
 import struct
+from collections import namedtuple
 from os import urandom
 
 try:
@@ -92,17 +93,6 @@ fish_config_file = None
 fish_config_section = {}
 fish_config_option = {}
 
-# "server/target" (as written in fish.conf) -> stored value: a reference
-# "${sec.data.fish_…}" or, for keys not saved yet, the key itself
-fish_keys = {}
-# names in fish_keys whose key is only in memory (secured data was locked)
-fish_unsaved = set()
-# names in fish_keys still stored the 0.13 way: name -> (raw name, raw value)
-fish_legacy_raw = {}
-# 0.13 lines that could not be decrypted at all (fish.secure.key locked)
-fish_legacy_undecrypted = []
-# name -> (key, Blowfish)
-fish_cyphers = {}
 # folded "server/nick" -> DH1080Ctx
 fish_DH1080ctx = {}
 
@@ -137,19 +127,19 @@ def fish_config_update_cb(data, config_file, version_read, data_read):
 
 def fish_config_keys_read_cb(data, config_file, section_name, option_name,
         value):
-    fish_keys[option_name] = value
+    fish_store.set_raw(option_name, value)
     return weechat.WEECHAT_CONFIG_OPTION_SET_OK_CHANGED
 
 
 def fish_config_keys_write_cb(data, config_file, section_name):
     weechat.config_write_line(config_file, section_name, "")
-    for raw_name, raw_value in fish_legacy_undecrypted:
+    for raw_name, raw_value in fish_store.legacy_undecrypted:
         weechat.config_write_line(config_file, raw_name, raw_value)
-    for name, value in sorted(fish_keys.items()):
-        if name in fish_unsaved:
+    for name, value in sorted(fish_store.keys.items()):
+        if name in fish_store.unsaved:
             continue
-        if name in fish_legacy_raw:
-            weechat.config_write_line(config_file, *fish_legacy_raw[name])
+        if name in fish_store.legacy_raw:
+            weechat.config_write_line(config_file, *fish_store.legacy_raw[name])
         else:
             weechat.config_write_line(config_file, name, value)
 
@@ -1020,20 +1010,29 @@ _CASEMAPPINGS = {
 }
 
 
-def fish_casefold(server, name):
-    """Lower-case a nick/channel with the server's CASEMAPPING (005).
+def fish_fold(mapping, name):
+    """Lower-case a nick/channel with a CASEMAPPING ("" means rfc1459).
 
-    The default (server not connected yet) is rfc1459, as in the IRC RFCs.
-    Unknown mappings (e.g. rfc7613) use Unicode lower-casing.
+    rfc1459 is the default of the IRC RFCs. Unknown mappings (e.g. rfc7613)
+    use Unicode lower-casing.
     """
-    mapping = ""
-    if server:
-        mapping = weechat.info_get("irc_server_isupport_value",
-                                   "%s,CASEMAPPING" % server).lower()
     table = _CASEMAPPINGS.get(mapping or "rfc1459")
     if table is None:
         return name.lower()
     return name.translate(table)
+
+
+def fish_casemapping(server):
+    """The server's CASEMAPPING (005), lower-case; "" if not known yet."""
+    if not server:
+        return ""
+    return weechat.info_get("irc_server_isupport_value",
+                            "%s,CASEMAPPING" % server).lower()
+
+
+def fish_casefold(server, name):
+    """Lower-case a nick/channel with the server's CASEMAPPING."""
+    return fish_fold(fish_casemapping(server), name)
 
 
 def fish_folded_target(server, target):
@@ -1106,42 +1105,150 @@ def fish_secure_name(name):
     return "fish_" + "".join(out)
 
 
+# status of a target's key (KeyInfo.status)
+KEY_NONE = "none"          # no key
+KEY_OK = "ok"              # usable key
+KEY_LOCKED = "locked"      # in secured data that is locked (or missing)
+KEY_INVALID = "invalid"    # stored, but not a usable key (e.g. "cbc:")
+
+# name: name in KeyStore.keys; key: the key (None if locked);
+# cipher: Blowfish (only for KEY_OK)
+KeyInfo = namedtuple("KeyInfo", "name key cipher status")
+NO_KEY = KeyInfo(None, None, None, KEY_NONE)
+
+
+class KeyStore:
+    """The FiSH keys and their bookkeeping (no WeeChat calls in here).
+
+    keys: "server/target" (as written in fish.conf) -> stored value: a
+        reference "${sec.data.fish_…}" or, for keys not saved yet or not
+        migrated, the key itself.
+    unsaved: names whose key is only in memory (secured data was locked).
+    legacy_raw: names still stored the 0.13 way in fish.conf:
+        name -> (raw name, raw value), written back as is.
+    legacy_undecrypted: 0.13 lines that could not be decrypted at all
+        (fish.secure.key locked): [(raw name, raw value)], not in keys.
+    cyphers: name -> (key, Blowfish), only for valid keys, dropped when the
+        name changes.
+    """
+
+    def __init__(self):
+        self.keys = {}
+        self.unsaved = set()
+        self.legacy_raw = {}
+        self.legacy_undecrypted = []
+        self.cyphers = {}
+        # server.lower() -> (casemapping, {folded target: name})
+        self._fold_index = {}
+
+    def _changed(self, name):
+        self.cyphers.pop(name, None)
+        self._fold_index.clear()
+
+    def set_raw(self, name, value):
+        """Store a value as read from fish.conf."""
+        self.keys[name] = value
+        self._changed(name)
+
+    def names(self):
+        return sorted(self.keys)
+
+    def set(self, name, value, saved):
+        """Store a key (reference or key); saved False: only in memory."""
+        self.keys[name] = value
+        if saved:
+            self.unsaved.discard(name)
+        else:
+            self.unsaved.add(name)
+        self.legacy_raw.pop(name, None)
+        self._changed(name)
+
+    def remove(self, name):
+        """Remove a name; True if it had a key."""
+        found = self.keys.pop(name, None) is not None
+        self.unsaved.discard(name)
+        self.legacy_raw.pop(name, None)
+        self._changed(name)
+        return found
+
+    def mark_legacy_raw(self, name, raw_name, raw_value):
+        """name keeps its 0.13 line in fish.conf (not migrated yet)."""
+        self.legacy_raw[name] = (raw_name, raw_value)
+
+    def is_secured(self, name):
+        return self.keys[name].startswith(SECURED_DATA_PREFIX)
+
+    def value(self, name, evaluate):
+        """The key of a name, or None if it is in secured data not available.
+
+        evaluate(reference) returns the secured data, or None/"".
+        """
+        value = self.keys[name]
+        if value.startswith(SECURED_DATA_PREFIX):
+            return evaluate(value) or None
+        return value
+
+    def find_name(self, server, target, mapping):
+        """Name of the key for target on server, folded with mapping.
+
+        Several names folding to the same target: the first one in keys
+        wins. Stored targets are folded with the mapping of the server
+        asked for, so the index of a server is rebuilt when its mapping
+        changes (e.g. CASEMAPPING received after connecting).
+        """
+        server_key = server.lower()
+        cached = self._fold_index.get(server_key)
+        if cached is None or cached[0] != mapping:
+            index = {}
+            for name in self.keys:
+                key_server, _, key_target = name.partition("/")
+                if key_server.lower() == server_key:
+                    index.setdefault(fish_fold(mapping, key_target), name)
+            cached = (mapping, index)
+            self._fold_index[server_key] = cached
+        return cached[1].get(fish_fold(mapping, target))
+
+    def resolve(self, server, target, mapping, evaluate):
+        """KeyInfo of the key for target on server."""
+        name = self.find_name(server, target, mapping)
+        if name is None:
+            return NO_KEY
+        key = self.value(name, evaluate)
+        if key is None:
+            return KeyInfo(name, None, None, KEY_LOCKED)
+        cached = self.cyphers.get(name)
+        if cached and cached[0] == key:
+            return KeyInfo(name, key, cached[1], KEY_OK)
+        try:
+            cipher = Blowfish(key)
+        except ValueError:
+            return KeyInfo(name, key, None, KEY_INVALID)
+        self.cyphers[name] = (key, cipher)
+        return KeyInfo(name, key, cipher, KEY_OK)
+
+
+fish_store = KeyStore()
+
+
+def fish_eval_secured(reference):
+    """Value of a "${sec.data.…}" reference, or None if not available."""
+    return weechat.string_eval_expression(reference, {}, {}, {}) or None
+
+
 def fish_key_name(server, target):
-    """Name in fish_keys of the key for target on server, or None."""
-    wanted = fish_folded_target(server, target)
-    for name in fish_keys:
-        key_server, _, key_target = name.partition("/")
-        if fish_folded_target(key_server, key_target) == wanted \
-                and key_server.lower() == server.lower():
-            return name
-    return None
+    """Name in fish_store of the key for target on server, or None."""
+    return fish_store.find_name(server, target, fish_casemapping(server))
 
 
 def fish_key_value(name):
-    """The key of a name in fish_keys, or None if secured data is locked."""
-    value = fish_keys[name]
-    if value.startswith(SECURED_DATA_PREFIX):
-        return weechat.string_eval_expression(value, {}, {}, {}) or None
-    return value
+    """The key of a name in fish_store, or None if secured data is locked."""
+    return fish_store.value(name, fish_eval_secured)
 
 
-def fish_cipher(server, target):
-    """Returns (name, cipher): (None, None) without key, cipher None if locked."""
-    name = fish_key_name(server, target)
-    if name is None:
-        return None, None
-    key = fish_key_value(name)
-    if key is None:
-        return name, None
-    cached = fish_cyphers.get(name)
-    if cached and cached[0] == key:
-        return name, cached[1]
-    try:
-        cipher = Blowfish(key)
-    except ValueError:
-        return name, None
-    fish_cyphers[name] = (key, cipher)
-    return name, cipher
+def fish_key_info(server, target):
+    """KeyInfo (status KEY_*) of the key for target on server."""
+    return fish_store.resolve(server, target, fish_casemapping(server),
+                              fish_eval_secured)
 
 
 def fish_store_secured(name, key):
@@ -1158,13 +1265,8 @@ def fish_set_key(buffer, server, target, key):
     """Set the key for server/target. Returns False if it is only in memory."""
     name = fish_key_name(server, target) or "%s/%s" % (server, target)
     ref = fish_store_secured(name, key)
-    fish_keys[name] = ref or key
-    fish_legacy_raw.pop(name, None)
-    fish_cyphers.pop(name, None)
-    if ref:
-        fish_unsaved.discard(name)
-    else:
-        fish_unsaved.add(name)
+    fish_store.set(name, ref or key, saved=bool(ref))
+    if not ref:
         fish_alert(buffer, "%sCould not save the key for %s/%s in secured "
                    "data%s: it is used until WeeChat quits. Unlock secured "
                    "data (/secure decrypt) and set it again to keep it." % (
@@ -1180,13 +1282,10 @@ def fish_remove_key(server, target):
     name = fish_key_name(server, target)
     if name is None:
         return False
-    if fish_keys[name].startswith(SECURED_DATA_PREFIX):
+    if fish_store.is_secured(name):
         fish_command("", "/mute /secure del %s" % fish_secure_name(name),
                      "mute,secure")
-    del fish_keys[name]
-    fish_unsaved.discard(name)
-    fish_legacy_raw.pop(name, None)
-    fish_cyphers.pop(name, None)
+    fish_store.remove(name)
     fish_config_write()
     fish_update_buffer(server, target)
     return True
@@ -1209,32 +1308,29 @@ def fish_migrate(buffer=""):
 
     Returns the number of keys still waiting for migration.
     """
-    global fish_legacy_undecrypted
-
+    store = fish_store
     configured, legacy = fish_legacy_cipher()
     if configured and legacy is None:
         # 0.13 encrypted fish.conf with a key from secured data that is
         # still locked: keep everything as is, untouched in fish.conf
-        if not fish_legacy_undecrypted:
-            fish_legacy_undecrypted = [(name, value) for name, value in fish_keys.items()
-                                       if not value.startswith(SECURED_DATA_PREFIX)]
-            for name, _ in fish_legacy_undecrypted:
-                del fish_keys[name]
+        if not store.legacy_undecrypted:
+            undecrypted = [(name, value) for name, value in store.keys.items()
+                           if not value.startswith(SECURED_DATA_PREFIX)]
+            for name, _ in undecrypted:
+                store.remove(name)
+            store.legacy_undecrypted = undecrypted
         fish_alert(buffer, "FiSH keys are encrypted with fish.secure.key, which "
                    "is in secured data that is still locked: run /secure decrypt, "
                    "then /blowkey migrate")
-        return len(fish_legacy_undecrypted)
+        return len(store.legacy_undecrypted)
 
-    pending = list(fish_legacy_undecrypted)
-    fish_legacy_undecrypted = []
-    for name, value in list(fish_keys.items()):
-        if value.startswith(SECURED_DATA_PREFIX) or name in fish_unsaved:
+    pending = list(store.legacy_undecrypted)
+    store.legacy_undecrypted = []
+    for name, value in list(store.keys.items()):
+        if value.startswith(SECURED_DATA_PREFIX) or name in store.unsaved:
             continue
-        if name in fish_legacy_raw:
-            pending.append(fish_legacy_raw[name])
-        else:
-            pending.append((name, value))
-        del fish_keys[name]
+        pending.append(store.legacy_raw.get(name, (name, value)))
+        store.remove(name)
 
     migrated = 0
     failed = []
@@ -1247,19 +1343,20 @@ def fish_migrate(buffer=""):
             except (ValueError, MalformedError):
                 fish_error(buffer, "could not decrypt a key of fish.conf with "
                            "fish.secure.key, it is left as is")
-                fish_legacy_undecrypted.append((raw_name, raw_value))
+                store.legacy_undecrypted.append((raw_name, raw_value))
                 continue
         ref = fish_store_secured(name, key)
         if ref:
-            fish_keys[name] = ref
+            store.set(name, ref, saved=True)
             migrated += 1
         else:
-            # secured data locked: use the key now, keep the old line in fish.conf
-            fish_keys[name] = key
-            fish_legacy_raw[name] = (raw_name, raw_value)
+            # secured data locked: use the key now, keep the old line in
+            # fish.conf (written instead of the key, see the write callback)
+            store.set(name, key, saved=True)
+            store.mark_legacy_raw(name, raw_name, raw_value)
             failed.append(name)
 
-    remaining = len(failed) + len(fish_legacy_undecrypted)
+    remaining = len(failed) + len(store.legacy_undecrypted)
     if migrated:
         fish_alert(buffer, "%d FiSH key(s) moved from fish.conf to WeeChat secured "
                    "data (see /secure)" % migrated)
@@ -1286,16 +1383,16 @@ def fish_buffer_target(buffer):
 
 
 def fish_buffer_state(buffer):
-    """"ecb", "cbc", "locked" or "" for a buffer."""
+    """"ecb", "cbc", "locked", "invalid" or "" for a buffer."""
     server, target = fish_buffer_target(buffer)
     if not server:
         return ""
-    name, cipher = fish_cipher(server, target)
-    if name is None:
+    info = fish_key_info(server, target)
+    if info.status == KEY_NONE:
         return ""
-    if cipher is None:
-        return "locked"
-    return "cbc" if cipher.mode == Blowfish.MODE_CBC else "ecb"
+    if info.status == KEY_OK:
+        return "cbc" if info.cipher.mode == Blowfish.MODE_CBC else "ecb"
+    return info.status
 
 
 def fish_update_buffer_ptr(buffer):
@@ -1347,7 +1444,7 @@ def fish_refresh_topics(server=None, target=None):
                         and not weechat.hdata_integer(hdata_channel, ptr_channel, "part") \
                         and fish_is_ciphertext(topic) \
                         and (folded is None or fish_folded_target(name, channel) == folded) \
-                        and None not in fish_cipher(name, channel):
+                        and fish_key_info(name, channel).status == KEY_OK:
                     fish_command("", "/quote -server %s TOPIC %s" % (name, channel),
                                  "quote")
                 ptr_channel = weechat.hdata_move(hdata_channel, ptr_channel, 1)
@@ -1369,7 +1466,7 @@ def fish_bar_item_cb(data, item, window, buffer, extra_info):
     state = fish_buffer_state(buffer)
     if not state:
         return ""
-    color = "default" if state != "locked" else \
+    color = "default" if state in ("ecb", "cbc") else \
         weechat.config_color(fish_config_option["alert"])
     return "%sFiSH:%s" % (weechat.color(color), state)
 
@@ -1425,7 +1522,7 @@ def fish_line_cb(data, line):
             ("irc_privmsg" in tags or "irc_notice" in tags or "irc_action" in tags):
         server, target = fish_buffer_target(line.get("buffer", ""))
         if server and not weechat.info_get("irc_server_cap", "%s,echo-message" % server) == "1":
-            encrypted = fish_cipher(server, target)[1] is not None
+            encrypted = fish_key_info(server, target).cipher is not None
     if not encrypted:
         return {}
     return {"message": fish_mark(line.get("message", ""))}
@@ -1510,6 +1607,15 @@ def fish_announce_locked(server, target, sending):
                    "message NOT sent" if sending else "message not decrypted"))
 
 
+def fish_announce_invalid_key(server, target, sending):
+    fish_alert(fish_target_buffer(server, target),
+               "%sThe key for %s/%s is invalid%s: %s. Remove it with /blowkey "
+               "remove or set a new one with /blowkey set." % (
+                   weechat.color(weechat.config_color(fish_config_option["alert"])),
+                   server, target, weechat.color("chat"),
+                   "message NOT sent" if sending else "message not decrypted"))
+
+
 def fish_announce_plaintext_topic(server, target):
     """Always shown: a plaintext topic on a channel with a key is a leak."""
     fish_alert(fish_target_buffer(server, target),
@@ -1534,16 +1640,19 @@ def fish_decrypt_text(server, target, text, announce=True):
             fish_announce_unencrypted(server, target)
         return None, None
 
-    name, cipher = fish_cipher(server, target)
-    if name is None:
+    info = fish_key_info(server, target)
+    if info.status == KEY_NONE:
         fish_announce_unencrypted(server, target)
         return None, None
-    if cipher is None:
+    if info.status == KEY_LOCKED:
         fish_announce_locked(server, target, sending=False)
+        return None, None
+    if info.status == KEY_INVALID:
+        fish_announce_invalid_key(server, target, sending=False)
         return None, None
 
     try:
-        clean, broken, wrong_key_type = blowcrypt_unpack(body, cipher)
+        clean, broken, wrong_key_type = blowcrypt_unpack(body, info.cipher)
     except (ValueError, MalformedError):
         fish_alert(fish_target_buffer(server, target),
                    "Could not decrypt a message from %s/%s" % (server, target))
@@ -1690,7 +1799,7 @@ def fish_modifier_in_cb(data, modifier, server, string):
         if not text.strip():
             return string
         if not fish_is_ciphertext(text):
-            if fish_cipher(server, target)[0] is not None:
+            if fish_key_name(server, target) is not None:
                 fish_announce_plaintext_topic(server, target)
             return string
     clean, mode = fish_decrypt_text(server, target, text,
@@ -1819,8 +1928,8 @@ def fish_modifier_out_cb(data, modifier, server, string):
         # TOPIC without text: just a query of the topic
         return string
 
-    name, cipher = fish_cipher(server, target)
-    if name is None:
+    info = fish_key_info(server, target)
+    if info.status == KEY_NONE:
         if command == "PRIVMSG":
             fish_announce_unencrypted(server, target)
         return string
@@ -1836,9 +1945,13 @@ def fish_modifier_out_cb(data, modifier, server, string):
     if not body:
         return string
 
-    if cipher is None:
+    if info.status == KEY_LOCKED:
         fish_announce_locked(server, target, sending=True)
         return ""
+    if info.status == KEY_INVALID:
+        fish_announce_invalid_key(server, target, sending=True)
+        return ""
+    cipher = info.cipher
 
     try:
         if command == "TOPIC":
@@ -1969,10 +2082,10 @@ def fish_cmd_blowkey(data, buffer, args):
 def fish_list_keys(buffer, filterOnServer=None):
     fish_print(buffer, "\tFiSH Keys: form target(server): key")
 
-    names = [name for name in sorted(fish_keys)
+    names = [name for name in fish_store.names()
              if not filterOnServer or
              name.partition("/")[0].lower() == filterOnServer.lower()]
-    if not names and not fish_legacy_undecrypted:
+    if not names and not fish_store.legacy_undecrypted:
         fish_print(buffer, "NO KEYS!\n")
         return
 
@@ -1982,16 +2095,16 @@ def fish_list_keys(buffer, filterOnServer=None):
         notes = []
         if key is None:
             key = "(locked in secured data)"
-        if name in fish_unsaved:
+        if name in fish_store.unsaved:
             notes.append("not saved")
-        if name in fish_legacy_raw:
+        if name in fish_store.legacy_raw:
             notes.append("not migrated")
         fish_print(buffer, "\t%s(%s): %s%s" % (
             nick, server, key, " [%s]" % ", ".join(notes) if notes else ""))
-    if fish_legacy_undecrypted:
+    if fish_store.legacy_undecrypted:
         fish_print(buffer, "\t%d key(s) still encrypted with fish.secure.key "
                    "(locked): /secure decrypt, then /blowkey migrate"
-                   % len(fish_legacy_undecrypted))
+                   % len(fish_store.legacy_undecrypted))
 
 
 def fish_unload_cb():
@@ -2043,7 +2156,8 @@ def fish_main():
             "security of DH1080.\n"
             "\n"
             "Bar item \"fish\" shows the encryption of the current buffer "
-            "(ecb, cbc or locked), also in buffer local variable \"fish\".\n"
+            "(ecb, cbc, locked or invalid), also in buffer local variable "
+            "\"fish\".\n"
             "\n"
             "Examples:\n"
             "  /blowkey set -server libera #blowfish key\n"

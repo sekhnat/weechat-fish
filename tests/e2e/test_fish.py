@@ -547,3 +547,26 @@ def test_plaintext_topic_without_key_no_warning(make_env):
     wee.wait_line(lambda l: "irc_332" in l["tags"] and "plain topic" in l["message"], CHAN)
     time.sleep(0.3)
     assert not any("plaintext" in l["message"] for l in wee.lines())
+
+
+def test_invalid_key_is_not_reported_as_locked(make_env):
+    wee, ircd = make_env()
+    wee.connect(["#test"])
+    wee.send("/blowkey set cbc:", CHAN)
+    wee.wait_line(lambda l: "set key for test/#test" in l["message"], CHAN)
+
+    wee.send("must not leak", CHAN)
+    wee.wait_line(lambda l: "invalid" in l["message"] and "NOT sent" in l["message"], CHAN)
+    time.sleep(0.3)
+    assert privmsg_texts(ircd) == []
+    assert "must not leak" not in "\n".join(ircd.received())
+
+    wee.send("/eval -n [${buffer.local_variables.fish}]", CHAN)
+    wee.wait_line(lambda l: l["message"] == "== [[invalid]]")
+
+    ircd.inject(":peer!p@h PRIVMSG #test :" + encrypt("hidden"))
+    wee.wait_line(lambda l: "invalid" in l["message"] and "not decrypted" in l["message"], CHAN)
+    wee.wait_line(lambda l: "irc_privmsg" in l["tags"] and "+OK " in l["message"], CHAN)
+    assert not any("still locked" in l["message"] or "/secure decrypt" in l["message"]
+                   for l in wee.lines())
+    assert python_errors(wee) == []
