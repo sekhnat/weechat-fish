@@ -1,5 +1,7 @@
 # weechat-fish
 
+[![CI](https://github.com/sekhnat/weechat-fish/actions/workflows/ci.yml/badge.svg)](https://github.com/sekhnat/weechat-fish/actions/workflows/ci.yml)
+
 FiSH encryption for [WeeChat](https://weechat.org/): Blowfish-encrypted channels
 and private messages, with DH1080 key exchange.
 
@@ -418,6 +420,7 @@ fingerprints.
 ## Development
 
 ```sh
+python3 -m pip install -r requirements-dev.txt  # pytest and ruff (tests only)
 make test-unit  # unit and crypto tests: no WeeChat needed, about a second
 make test       # all tests, including end-to-end
 make lint       # ruff
@@ -431,7 +434,11 @@ make lint       # ruff
   doesn't implement.
 - `tests/e2e/` runs the script in a real `weechat-headless` against a small
   fake IRC server (`fake_ircd.py`) and checks what reaches the network. These
-  tests are skipped when `weechat-headless` isn't installed.
+  tests are skipped when `weechat-headless` isn't installed, unless
+  `FISH_REQUIRE_E2E=1` is set: then the run fails instead.
+- CI (`.github/workflows/ci.yml`) runs lint, the unit tests on Python 3.8 and
+  3.12, and all tests against WeeChat 4.1 (Ubuntu 24.04's package) and the
+  current stable release (WeeChat's own repository).
 
 ## License
 

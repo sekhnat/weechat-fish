@@ -20,6 +20,10 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 FISH = os.path.join(REPO, "fish.py")
 WEECHAT = shutil.which("weechat-headless")
 
+if WEECHAT is None and os.environ.get("FISH_REQUIRE_E2E") == "1":
+    # CI: fail instead of skipping every end-to-end test
+    raise pytest.UsageError("FISH_REQUIRE_E2E=1 but weechat-headless is not installed")
+
 pytestmark = pytest.mark.skipif(WEECHAT is None, reason="weechat-headless not installed")
 
 

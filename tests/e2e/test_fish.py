@@ -1,11 +1,13 @@
 """End-to-end tests: fish.py in a headless WeeChat against a fake ircd."""
 
 import os
+import re
+import subprocess
 import time
 
 import pytest
 
-from conftest import FISH, load_fish, wait_until
+from conftest import FISH, WEECHAT, load_fish, wait_until
 
 fish = load_fish()
 
@@ -758,3 +760,12 @@ def test_blowkey_doctor_locked_and_legacy(make_env):
     old.wait_line(lambda l: "still encrypted with fish.secure.key" in l["message"], CHAN)
     old.wait_line(lambda l: "fish.secure.key is set" in l["message"], CHAN)
     assert python_errors(wee) == [] and python_errors(old) == []
+
+
+def test_weechat_version_supported():
+    """The suite runs against a WeeChat fish.py supports (>= 4.1.0)."""
+    out = subprocess.run([WEECHAT, "--version"], capture_output=True, text=True,
+                         check=True).stdout
+    version = tuple(int(n) for n in re.match(r"(\d+)\.(\d+)(?:\.(\d+))?", out.strip())
+                    .groups(default="0"))
+    assert version >= (4, 1, 0), out
