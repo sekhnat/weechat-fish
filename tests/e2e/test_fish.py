@@ -653,3 +653,108 @@ def test_multi_target_keyed_not_plaintext(make_env):
     assert "secret raw" not in received
     assert not any("#test" in l and "secret" in l for l in ircd.received())
     assert python_errors(wee) == []
+
+
+def write_keys_section(path, lines):
+    """Replace the [keys] section of a fish.conf (last section of the file)."""
+    with open(path, encoding="utf-8") as f:
+        content = f.read()
+    content = content[:content.index("[keys]")] + "[keys]\n" + "".join(
+        line + "\n" for line in lines)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+
+
+def local_fish(wee):
+    wee.send("/eval -n [${buffer.local_variables.fish}]", CHAN)
+
+
+def test_config_reload_refreshes_keys(make_env):
+    wee, ircd = make_env()
+    wee.connect(["#test"])
+    ircd.inject(":fake.ircd 332 {nick} #test :" + encrypt("set by reload", "newkey"))
+    wee.wait_line(lambda l: "irc_332" in l["tags"] and "+OK " in l["message"], CHAN)
+    conf = os.path.join(wee.home, "fish.conf")
+    wee.send("/save fish", CHAN)
+    wee.wait_line(lambda l: "Options saved to fish.conf" in l["message"])
+
+    # key added in the file
+    write_keys_section(conf, ["test/#test = newkey"])
+    wee.send("/reload fish", CHAN)
+    wee.wait_line(lambda l: "moved from fish.conf" in l["message"])
+    ircd.wait_received(lambda l: l == "TOPIC #test")
+    wee.wait_line(lambda l: "irc_332" in l["tags"] and "set by reload" in l["message"], CHAN)
+    wee.send("after reload", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("PRIVMSG #test :+OK"))[0]
+    assert decrypt(sent.split(" :", 1)[1], "newkey") == "after reload"
+    local_fish(wee)
+    wee.wait_line(lambda l: l["message"] == "== [[ecb]]")
+
+    # key changed in the file
+    write_keys_section(conf, ["test/#test = cbc:changed"])
+    wee.send("/reload fish", CHAN)
+    wee.send("after change", CHAN)
+    sent = ircd.wait_received(lambda l: l.startswith("PRIVMSG #test :+OK *"))[0]
+    assert decrypt(sent.split(" :", 1)[1], "cbc:changed") == "after change"
+
+    # key removed from the file
+    write_keys_section(conf, [])
+    wee.send("/reload fish", CHAN)
+    local_fish(wee)
+    wee.wait_line(lambda l: l["message"] == "== [[]]")
+    wee.send("/blowkey list", CHAN)
+    wee.wait_line(lambda l: "NO KEYS!" in l["message"], CHAN)
+    wee.send("plain now", CHAN)
+    ircd.wait_received(lambda l: l == "PRIVMSG #test :plain now")
+    assert python_errors(wee) == []
+    assert "newkey" not in wee.logs() and "cbc:changed" not in wee.logs()
+
+
+def test_blowkey_doctor(make_env):
+    wee, ircd = make_env()
+    wee.connect(["#test"])
+    wee.send("/blowkey doctor", CHAN)
+    wee.wait_line(lambda l: "Keys: 0 total" in l["message"], CHAN)
+    wee.wait_line(lambda l: "Target test/#test: no key" in l["message"], CHAN)
+
+    wee.send("/blowkey set %s" % KEY, CHAN)
+    wee.wait_line(lambda l: "set key for test/#test" in l["message"], CHAN)
+    wee.send("/blowkey set -server test peer cbc:", CHAN)
+    wee.wait_line(lambda l: "set key for test/peer" in l["message"], CHAN)
+    wee.send("/blowkey doctor", CHAN)
+    wee.wait_line(lambda l: "Target test/#test: ecb" in l["message"], CHAN)
+    wee.wait_line(lambda l: "fingerprint %s" % fish.fish_key_fingerprint(KEY) in l["message"],
+                  CHAN)
+    wee.wait_line(lambda l: "invalid key: test/peer" in l["message"], CHAN)
+    wee.send("/blowkey doctor -server test peer", CHAN)
+    wee.wait_line(lambda l: "Target test/peer: invalid" in l["message"], CHAN)
+
+    doctor = [l for l in wee.lines(CHAN) if "set key" not in l["message"]]
+    assert not any(KEY in l["message"] for l in doctor)
+    assert not any("locked" in l["message"] and "0 locked" not in l["message"] for l in doctor)
+    assert all("no_log" in l["tags"] for l in wee.lines(CHAN)
+               if "Keys:" in l["message"] or "Target" in l["message"])
+    assert python_errors(wee) == []
+
+
+def test_blowkey_doctor_locked_and_legacy(make_env):
+    first, _ = make_env(setup=["/secure passphrase test-passphrase",
+                               "/blowkey set -server test #test %s" % KEY])
+    first.wait_line(lambda l: "set key for test/#test" in l["message"])
+    first.stop()
+    wee, ircd = make_env(home=first.home)
+    wee.connect(["#test"])
+    wee.send("/blowkey doctor", CHAN)
+    wee.wait_line(lambda l: "1 locked" in l["message"], CHAN)
+    wee.wait_line(lambda l: "/secure decrypt" in l["message"], CHAN)
+    wee.wait_line(lambda l: "Target test/#test: locked" in l["message"], CHAN)
+
+    legacy = fish.Blowfish("legacy-secure-key")
+    line = "%s = %s" % (fish.blowcrypt_pack("test/#test", legacy),
+                        fish.blowcrypt_pack(KEY, legacy))
+    old, _ = make_env(files={"fish.conf": OLD_CONF % ("${sec.data.missing}", line)})
+    old.connect(["#test"])
+    old.send("/blowkey doctor", CHAN)
+    old.wait_line(lambda l: "still encrypted with fish.secure.key" in l["message"], CHAN)
+    old.wait_line(lambda l: "fish.secure.key is set" in l["message"], CHAN)
+    assert python_errors(wee) == [] and python_errors(old) == []

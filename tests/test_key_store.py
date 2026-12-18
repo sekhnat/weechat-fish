@@ -268,3 +268,74 @@ def test_unsaved_key_not_written_nor_migrated(fish, fake):
     assert fish.fish_store.keys == {"test/#test": KEY}
     fake.config_write("fish")
     assert written_keys(fake) == []
+
+
+# -- staged reload ---------------------------------------------------------------
+
+def reload(fish, fake):
+    return fish.fish_config_reload_cb("", "fish")
+
+
+def test_reload_replaces_keys(fish, fake):
+    fake.secured.update({"a": "key-a", "b": "key-b", "c": "key-c"})
+    fake.files["fish"] = [("keys", "test/#a", "${sec.data.a}"),
+                          ("keys", "test/#b", "${sec.data.b}")]
+    fish.fish_config_read()
+    old_b = fish.fish_key_info("test", "#b").cipher
+    fake.files["fish"] = [("keys", "test/#b", "${sec.data.c}"),
+                          ("keys", "test/#new", "${sec.data.a}")]
+    assert reload(fish, fake) == fake.WEECHAT_CONFIG_READ_OK
+    assert fish.fish_key_info("test", "#a") == fish.NO_KEY
+    info = fish.fish_key_info("test", "#b")
+    assert info.key == "key-c" and info.cipher is not old_b
+    assert fish.fish_key_info("test", "#new").key == "key-a"
+
+
+def test_reload_keeps_unsaved_keys(fish, fake):
+    fake.secure_locked = True
+    fish.fish_set_key("", "test", "#mem", "mem-key")
+    fish.fish_set_key("", "test", "#both", "mem-both")
+    fake.secure_locked = False
+    fake.secured["both"] = "file-both"
+    fake.files["fish"] = [("keys", "test/#both", "${sec.data.both}")]
+    reload(fish, fake)
+    assert fish.fish_key_info("test", "#mem").key == "mem-key"
+    assert fish.fish_store.unsaved == {"test/#mem"}
+    assert fish.fish_key_info("test", "#both").key == "file-both"
+
+
+def test_reload_failure_keeps_state(fish, fake):
+    fish.fish_set_key("", "test", "#test", KEY)
+    fake.secure_locked = True
+    fish.fish_set_key("", "test", "#mem", "mem-key")
+    before = fish.fish_store.snapshot()
+    fake.read_result = fake.WEECHAT_CONFIG_READ_FILE_NOT_FOUND
+    assert reload(fish, fake) == fake.WEECHAT_CONFIG_READ_FILE_NOT_FOUND
+    assert fish.fish_store.snapshot() == before
+    assert any("could not reload fish.conf" in m for m in fake.lines())
+
+
+def test_reload_failure_by_exception_keeps_state(fish, fake):
+    fish.fish_set_key("", "test", "#test", KEY)
+    before = fish.fish_store.snapshot()
+
+    def boom():
+        raise RuntimeError("boom")
+    with pytest.raises(RuntimeError):
+        fish.fish_config_load(boom)
+    assert fish.fish_store.snapshot() == before
+
+
+def test_reload_migrates_and_refreshes(fish, fake):
+    fake.servers["test"]["channels"][0]["topic"] = fish.blowcrypt_pack(
+        "hidden", fish.Blowfish(KEY))
+    fake.files["fish"] = [("keys", "test/#test", KEY)]
+    reload(fish, fake)
+    assert fish.fish_store.keys == {"test/#test": REF}
+    assert any("moved from fish.conf" in m for m in fake.lines())
+    assert fake.buffers["buf:test/#test"]["localvars"]["fish"] == "ecb"
+    assert any(c == "/quote -server test TOPIC #test" for _, c, _ in fake.commands)
+
+    fake.files["fish"] = []
+    reload(fish, fake)
+    assert "fish" not in fake.buffers["buf:test/#test"]["localvars"]

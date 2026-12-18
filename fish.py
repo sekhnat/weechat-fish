@@ -113,7 +113,13 @@ class MalformedError(RuntimeError):
 #
 
 def fish_config_reload_cb(data, config_file):
-    return weechat.config_reload(config_file)
+    """/reload fish: keys removed, changed or added in fish.conf apply."""
+    rc = fish_config_load(lambda: weechat.config_reload(config_file))
+    if rc == weechat.WEECHAT_CONFIG_READ_OK:
+        fish_after_config_change()
+    else:
+        fish_error("", "could not reload %s.conf: keys are unchanged" % CONFIG_FILE_NAME)
+    return rc
 
 
 def fish_config_update_cb(data, config_file, version_read, data_read):
@@ -242,8 +248,33 @@ def fish_config_init():
     return True
 
 
+def fish_config_load(loader):
+    """Read fish.conf with loader(), replacing the keys in fish_store.
+
+    Keys only in memory (not saved, secured data was locked) are kept unless
+    the file has a key with the same name. If loader() fails, the keys stay
+    as they were.
+    """
+    store = fish_store
+    backup = store.snapshot()
+    unsaved = {name: store.keys[name] for name in store.unsaved}
+    store.begin_load()
+    try:
+        rc = loader()
+    except Exception:
+        store.restore(backup)
+        raise
+    if rc != weechat.WEECHAT_CONFIG_READ_OK:
+        store.restore(backup)
+        return rc
+    for name, key in unsaved.items():
+        if name not in store.keys:
+            store.set(name, key, saved=False)
+    return rc
+
+
 def fish_config_read():
-    return weechat.config_read(fish_config_file)
+    return fish_config_load(lambda: weechat.config_read(fish_config_file))
 
 
 def fish_config_write():
@@ -1153,6 +1184,24 @@ class KeyStore:
     def _changed(self, name):
         self.cyphers.pop(name, None)
         self._fold_index.clear()
+
+    def snapshot(self):
+        """Copy of the state, for restore()."""
+        return (dict(self.keys), set(self.unsaved), dict(self.legacy_raw),
+                list(self.legacy_undecrypted))
+
+    def restore(self, snapshot):
+        keys, unsaved, legacy_raw, legacy_undecrypted = snapshot
+        self.keys = dict(keys)
+        self.unsaved = set(unsaved)
+        self.legacy_raw = dict(legacy_raw)
+        self.legacy_undecrypted = list(legacy_undecrypted)
+        self.cyphers.clear()
+        self._fold_index.clear()
+
+    def begin_load(self):
+        """Forget everything before fish.conf is read again."""
+        self.restore(({}, set(), {}, []))
 
     def set_raw(self, name, value):
         """Store a value as read from fish.conf."""
@@ -2096,6 +2145,9 @@ def fish_cmd_blowkey(data, buffer, args):
             fish_print(buffer, "%s: all keys are stored in secured data" % SCRIPT_NAME)
         return weechat.WEECHAT_RC_OK
 
+    if subcommand == "doctor":
+        return fish_cmd_doctor(buffer, server_name, ecb, positional)
+
     if subcommand not in ("set", "show", "remove", "exchange"):
         fish_error(buffer, "unknown subcommand \"%s\" (see /help blowkey)" % subcommand)
         return weechat.WEECHAT_RC_ERROR
@@ -2172,6 +2224,133 @@ def fish_cmd_blowkey(data, buffer, args):
     return weechat.WEECHAT_RC_OK
 
 
+def fish_channel_topic(server, channel):
+    """Topic WeeChat holds for a joined channel, or None."""
+    hdata_server = weechat.hdata_get("irc_server")
+    hdata_channel = weechat.hdata_get("irc_channel")
+    folded = fish_folded_target(server, channel)
+    ptr_server = weechat.hdata_get_list(hdata_server, "irc_servers")
+    while ptr_server:
+        name = weechat.hdata_string(hdata_server, ptr_server, "name")
+        if name == server:
+            ptr_channel = weechat.hdata_pointer(hdata_server, ptr_server, "channels")
+            while ptr_channel:
+                if weechat.hdata_integer(hdata_channel, ptr_channel, "type") == 0 and \
+                        fish_folded_target(name, weechat.hdata_string(
+                            hdata_channel, ptr_channel, "name")) == folded:
+                    return weechat.hdata_string(hdata_channel, ptr_channel, "topic") or ""
+                ptr_channel = weechat.hdata_move(hdata_channel, ptr_channel, 1)
+        ptr_server = weechat.hdata_move(hdata_server, ptr_server, 1)
+    return None
+
+
+def fish_cmd_doctor(buffer, server_name, ecb, positional):
+    """/blowkey doctor [-server <server>] [<target>]"""
+    if ecb or len(positional) > 1:
+        fish_error(buffer, "usage: /blowkey doctor [-server <server>] [<target>]")
+        return weechat.WEECHAT_RC_ERROR
+    buffer_server, buffer_target = fish_buffer_target(buffer)
+    if server_name is None:
+        server_name = buffer_server or weechat.buffer_get_string(buffer, "localvar_server")
+    if positional:
+        if not server_name:
+            fish_error(buffer, "no server: use -server <server> or run the command "
+                       "in a buffer of the server")
+            return weechat.WEECHAT_RC_ERROR
+        target = positional[0][0]
+    elif buffer_target and server_name == buffer_server:
+        target = buffer_target
+    else:
+        target = None
+    fish_doctor(buffer, server_name, target)
+    return weechat.WEECHAT_RC_OK
+
+
+def fish_doctor(buffer, server=None, target=None):
+    """Explain the state of the keys (and of a target), without the keys."""
+    store = fish_store
+    out = []
+    out.append("\tFiSH %s doctor: WeeChat %s (FiSH requires >= 4.1)" % (
+        SCRIPT_VERSION, weechat.info_get("version", "")))
+
+    counts = {"ecb": 0, "cbc": 0, KEY_LOCKED: 0, KEY_INVALID: 0}
+    invalid = []
+    for name in store.names():
+        info = fish_name_info(name)
+        if info.status == KEY_OK:
+            counts["cbc" if info.cipher.mode == Blowfish.MODE_CBC else "ecb"] += 1
+        else:
+            counts[info.status] += 1
+            if info.status == KEY_INVALID:
+                invalid.append(info)
+    problems = 0
+    out.append("Keys: %d total (%d ecb, %d cbc, %d locked, %d invalid, %d not saved, "
+               "%d not migrated)" % (
+                   len(store.keys), counts["ecb"], counts["cbc"], counts[KEY_LOCKED],
+                   counts[KEY_INVALID], len(store.unsaved), len(store.legacy_raw)))
+    if counts[KEY_LOCKED]:
+        problems += 1
+        out.append("%d key(s) are in secured data that is not available (locked or "
+                   "missing): run /secure decrypt <passphrase>, or set the key again"
+                   % counts[KEY_LOCKED])
+    for info in invalid:
+        problems += 1
+        out.append("invalid key: %s (fingerprint %s): remove it with /blowkey remove "
+                   "or set a new key with /blowkey set" % (
+                       info.name, fish_key_fingerprint(info.key)))
+    if store.unsaved:
+        problems += 1
+        out.append("%d key(s) only in memory, lost when WeeChat quits: unlock secured "
+                   "data (/secure decrypt) and set them again" % len(store.unsaved))
+    if store.legacy_raw:
+        problems += 1
+        out.append("%d key(s) not migrated to secured data yet: run /secure decrypt, "
+                   "then /blowkey migrate" % len(store.legacy_raw))
+    if store.legacy_undecrypted:
+        problems += 1
+        out.append("%d key(s) still encrypted with fish.secure.key (locked): /secure "
+                   "decrypt, then /blowkey migrate" % len(store.legacy_undecrypted))
+    if weechat.config_string(fish_config_option["key"]):
+        out.append("fish.secure.key is set (deprecated): it is cleared once all keys "
+                   "are migrated")
+    out.append("Pending DH1080 exchange(s): %d" % len(fish_DH1080ctx))
+    for folded, ctx in sorted(fish_DH1080ctx.items()):
+        out.append("  %s (%s)" % (folded, "CBC" if ctx.cbc else "ECB"))
+    if not problems:
+        out.append("No problems found with the keys")
+
+    if server and target:
+        info = fish_key_info(server, target)
+        if info.status == KEY_OK:
+            status = "cbc" if info.cipher.mode == Blowfish.MODE_CBC else "ecb"
+        else:
+            status = "no key" if info.status == KEY_NONE else info.status
+        out.append("Target %s/%s: %s" % (server, target, status))
+        if info.name:
+            details = []
+            if info.key is not None:
+                details.append("fingerprint %s" % fish_key_fingerprint(info.key))
+            if info.name in store.unsaved:
+                details.append("in memory only (not saved)")
+            elif info.name in store.legacy_raw:
+                details.append("in fish.conf (not migrated)")
+            elif store.is_secured(info.name):
+                details.append("in secured data")
+            if info.name != "%s/%s" % (server, target):
+                details.append("set for %s" % info.name)
+            out.append("  " + ", ".join(details))
+        out.append("  CASEMAPPING %s" % (fish_casemapping(server) or "rfc1459 (default)"))
+        out.append("  Pending exchange: %s" % (
+            "yes" if fish_folded_target(server, target) in fish_DH1080ctx else "no"))
+        if info.status == KEY_OK:
+            topic = fish_channel_topic(server, target)
+            if topic and topic.strip() and not fish_is_ciphertext(topic):
+                out.append("  Topic is plaintext (not encrypted)")
+
+    for line in out:
+        fish_print(buffer, line)
+
+
 def fish_cmd_list(buffer, words):
     """/blowkey list [-server <server>] [-show], options in any order."""
     server_name = None
@@ -2228,6 +2407,13 @@ def fish_list_keys(buffer, filterOnServer=None, show=False):
                    % len(fish_store.legacy_undecrypted))
 
 
+def fish_after_config_change():
+    """After fish.conf was read: migrate keys, refresh buffers and topics."""
+    fish_migrate()
+    fish_update_all_buffers()
+    fish_refresh_topics()
+
+
 def fish_unload_cb():
     fish_config_write()
 
@@ -2254,7 +2440,8 @@ def fish_main():
             " || remove [-server <server>] [<target>]"
             " || show [-server <server>] [<target>]"
             " || exchange [-server <server>] [-ecb] [<nick>]"
-            " || migrate",
+            " || migrate"
+            " || doctor [-server <server>] [<target>]",
             "    list: list keys, hidden (also without arguments); -show "
             "reveals them\n"
             "     set: set the key for a channel or nick; a key starting with "
@@ -2265,6 +2452,8 @@ def fish_main():
             "old ECB style)\n"
             " migrate: move keys still stored in fish.conf (FiSH < 0.14) to "
             "WeeChat secured data\n"
+            "  doctor: explain the state of the keys and of a target (default: "
+            "the current buffer), without showing keys\n"
             "  target: channel or nick; default is the current buffer\n"
             "\n"
             "Keys are stored in WeeChat secured data (see /help secure): set a "
@@ -2293,7 +2482,8 @@ def fish_main():
             "  /blowkey remove #blowfish\n"
             "  /blowkey show -server libera nick\n"
             "  /blowkey list -server libera -show\n"
-            "  /blowkey exchange nick",
+            "  /blowkey exchange nick\n"
+            "  /blowkey doctor",
             "list -server %(irc_servers) -show"
             " || list -show -server %(irc_servers)"
             " || set -server %(irc_servers) %(irc_channel)|%(nicks)"
@@ -2304,7 +2494,9 @@ def fish_main():
             " || show %(irc_channel)|%(nicks)|-server"
             " || exchange -server %(irc_servers) -ecb|%(nicks)"
             " || exchange -ecb|%(nicks)|-server"
-            " || migrate",
+            " || migrate"
+            " || doctor -server %(irc_servers) %(irc_channel)|%(nicks)"
+            " || doctor %(irc_channel)|%(nicks)|-server",
             "fish_cmd_blowkey", "")
 
     for command in ("privmsg", "notice", "topic", "332"):
@@ -2319,9 +2511,7 @@ def fish_main():
     weechat.bar_item_new("(extra)fish", "fish_bar_item_cb", "")
     weechat.hook_command_run("/secure decrypt*", "fish_secure_decrypt_cb", "")
 
-    fish_migrate()
-    fish_update_all_buffers()
-    fish_refresh_topics()
+    fish_after_config_change()
 
 
 if (__name__ == "__main__" and import_ok and

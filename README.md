@@ -248,6 +248,7 @@ messages you receive are decrypted.
 | `/blowkey remove [-server <server>] [<target>]` | Remove a key |
 | `/blowkey exchange [-server <server>] [-ecb] [<nick>]` | DH1080 key exchange |
 | `/blowkey migrate` | Move keys stored in `fish.conf` to secured data |
+| `/blowkey doctor [-server <server>] [<target>]` | Explain the state of the keys and of a target, without showing keys |
 
 `<target>` is a channel or a nick. It defaults to the current buffer, and
 `-server` defaults to the current server. See `/help blowkey` for details.
@@ -338,10 +339,12 @@ script loads. See [Upgrading from 0.13 or earlier](#upgrading-from-013-or-earlie
 ## Display
 
 **Status bar.** The bar item `fish` shows the encryption of the current
-buffer: `FiSH:ecb`, `FiSH:cbc` or `FiSH:locked`. To show it, add `[fish]` to a
-bar's items, for example with `/fset weechat.bar.status.items`. The same value
-is in the buffer local variable `fish`, for use in `buflist` formats:
-`${buffer.local_variables.fish}`.
+buffer: `FiSH:ecb`, `FiSH:cbc`, `FiSH:locked` (the key is in secured data
+that is still locked) or `FiSH:invalid` (the key is stored but unusable, e.g.
+`cbc:` alone). To show it, add `[fish]` to a bar's items, for example with
+`/fset weechat.bar.status.items`. The same value (`ecb`, `cbc`, `locked` or
+`invalid`) is in the buffer local variable `fish`, for use in `buflist`
+formats: `${buffer.local_variables.fish}`.
 
 **Encrypted message marker.** To mark encrypted messages:
 
@@ -391,15 +394,41 @@ The marker is display-only and is never sent.
 - Nicks and channels are matched using the server's `CASEMAPPING`, so a key
   for `#Chan[1]` also applies to `#chan{1}` on servers using `rfc1459`.
 
+## Troubleshooting
+
+`/blowkey doctor` explains the state of the keys and of the current buffer's
+target (or `/blowkey doctor -server <server> <target>`): which keys are
+usable, locked, invalid, only in memory or not migrated, pending key
+exchanges, and what to do about each. It never shows keys, only
+fingerprints.
+
+- **"The key for … is in secured data that is still locked"**: run
+  `/secure decrypt <passphrase>`. Messages to that target are not sent until
+  then.
+- **"The key for … is invalid"** (`FiSH:invalid`): the stored key can't be
+  used, for example `cbc:` with nothing after it. Nothing is sent to that
+  target. Remove it with `/blowkey remove` or set a new one with
+  `/blowkey set`.
+- **Editing `fish.conf` by hand**: run `/reload fish` afterwards. Keys added,
+  changed or removed in the file apply at once (keys from older versions are
+  migrated), and the status bar and encrypted topics are refreshed. Keys only
+  in memory (set while secured data was locked) are kept. If the file can't
+  be read, the keys stay as they were.
+
 ## Development
 
 ```sh
-make test    # pytest
-make lint    # ruff
+make test-unit  # unit and crypto tests: no WeeChat needed, about a second
+make test       # all tests, including end-to-end
+make lint       # ruff
 ```
 
 - `tests/test_crypto.py` checks Blowfish ECB/CBC and DH1080 against fixed
   vectors in `tests/vectors/`.
+- The other `tests/test_*.py` files test the script's logic (keys, message
+  handling, commands, migration, reload) against `tests/fake_weechat.py`, a
+  small stand-in for WeeChat's Python API that raises on any function it
+  doesn't implement.
 - `tests/e2e/` runs the script in a real `weechat-headless` against a small
   fake IRC server (`fake_ircd.py`) and checks what reaches the network. These
   tests are skipped when `weechat-headless` isn't installed.
