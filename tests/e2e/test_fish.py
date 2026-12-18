@@ -619,3 +619,37 @@ def test_show_invalid_key(make_env):
     wee.wait_line(lambda l: l["message"] == "fingerprint for test/#test: " + fp, CHAN)
     wee.wait_line(lambda l: l["message"] == "key for test/#test is cbc: [invalid key]", CHAN)
     assert python_errors(wee) == []
+
+
+def test_long_topic_refused(make_env):
+    wee, ircd = keyed_channel(make_env)
+    wee.send("/topic " + "x" * 400, CHAN)
+    alert = wee.wait_line(lambda l: "Encrypted topic is too long" in l["message"], CHAN)
+    assert "NOT set" in alert["message"]
+    time.sleep(0.3)
+    assert not any(l.startswith("TOPIC #test :") for l in ircd.received())
+    wee.send("/topic short enough", CHAN)
+    topic = ircd.wait_received(lambda l: l.startswith("TOPIC #test :"))[0]
+    assert decrypt(topic.split(" :", 1)[1]) == "short enough"
+    assert python_errors(wee) == []
+
+
+def test_multi_target_keyed_not_plaintext(make_env):
+    wee, ircd = keyed_channel(make_env)
+    wee.send("/join #other", "irc.server.test")
+    wee.wait_line(lambda l: l["buffer"] == "irc.test.#other")
+
+    # a raw line with two targets: one line can't be encrypted for #test only
+    wee.send("/quote -server test PRIVMSG #test,#other :secret raw", CHAN)
+    wee.wait_line(lambda l: "Multi-target message NOT sent" in l["message"], CHAN)
+
+    # /msg sends one message per target: #test gets ciphertext, #other plain
+    wee.send("/msg #test,#other secret msg", CHAN)
+    ircd.wait_received(lambda l: l == "PRIVMSG #other :secret msg")
+    sent = ircd.wait_received(lambda l: l.startswith("PRIVMSG #test :+OK "))[0]
+    assert decrypt(sent.split(" :", 1)[1]) == "secret msg"
+
+    received = "\n".join(ircd.received())
+    assert "secret raw" not in received
+    assert not any("#test" in l and "secret" in l for l in ircd.received())
+    assert python_errors(wee) == []

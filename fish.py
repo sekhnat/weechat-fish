@@ -1854,6 +1854,35 @@ def fish_max_line_length(server):
     return length if length > 0 else 512
 
 
+def fish_prefix_length(server):
+    """Length of the ":nick!user@host " prefix a server adds when relaying.
+
+    The real user and host are not known: their maximum lengths are used.
+    """
+    nick = weechat.info_get("irc_nick", server)
+    return 1 + len(nick.encode("utf-8")) + 1 \
+        + fish_server_int(server, "user_max_length", 10) + 1 \
+        + fish_server_int(server, "host_max_length", 63) + 1
+
+
+def fish_relayed_length(server, raw_without_tags):
+    """Length of a line (without IRCv3 tags) as relayed: prefix and CRLF."""
+    return fish_prefix_length(server) + len(raw_without_tags.encode("utf-8")) + 2
+
+
+def fish_line_fits(server, raw_without_tags):
+    """True if a line (without IRCv3 tags) fits the server's line limit."""
+    return fish_relayed_length(server, raw_without_tags) <= fish_max_line_length(server)
+
+
+def fish_split_targets(target):
+    """Targets of a PRIVMSG/NOTICE target parameter ("#a,#b" -> ["#a", "#b"]).
+
+    Commas can't be part of a nick or a channel name.
+    """
+    return [t for t in target.split(",") if t]
+
+
 def fish_ciphertext_length(cipher, size):
     """Length of the encrypted text (without "+OK ") for size plaintext bytes."""
     blocks = (size + 7) // 8
@@ -1899,11 +1928,7 @@ def fish_encrypt_lines(server, parsed, message, cipher, action):
     text = parsed.get("text", "")
     body = text[8:].rstrip("\x01") if action else text
 
-    nick = weechat.info_get("irc_nick", server)
-    prefix = 1 + len(nick.encode("utf-8")) + 1 \
-        + fish_server_int(server, "user_max_length", 10) + 1 \
-        + fish_server_int(server, "host_max_length", 63) + 1
-    budget = (fish_max_line_length(server) - 2 - prefix
+    budget = (fish_max_line_length(server) - 2 - fish_prefix_length(server)
               - len(command_part.encode("utf-8")) - len("+OK ")
               - (len("\x01ACTION \x01") if action else 0))
     max_bytes = max(8, budget // 12 * 8)
@@ -1923,6 +1948,31 @@ def fish_encrypt_lines(server, parsed, message, cipher, action):
     return "\n".join(lines)
 
 
+def fish_multi_target_out(server, string, command, targets, clear_ok):
+    """A PRIVMSG/NOTICE to several targets ("#a,#b"): refused if one has a key.
+
+    One line can't be encrypted for some targets and not others; sending it
+    in clear would leak it to the targets with a key.
+    """
+    for token in targets:
+        target = fish_strip_statusmsg(server, token)
+        if fish_key_name(server, target) is None:
+            continue
+        if clear_ok:
+            return string
+        # no query buffer is opened for a nick just to say this
+        buffer = weechat.info_get("irc_buffer", "%s,%s" % (server, target)) \
+            or weechat.current_buffer()
+        fish_alert(buffer, "%sMulti-target message NOT sent%s: %s/%s has a FiSH key; "
+                   "send to each target separately" % (
+                       weechat.color(weechat.config_color(fish_config_option["alert"])),
+                       weechat.color("chat"), server, target))
+        return ""
+    if command == "PRIVMSG":
+        fish_announce_unencrypted(server, ",".join(targets))
+    return string
+
+
 def fish_modifier_out_cb(data, modifier, server, string):
     """irc_out_{privmsg,notice,topic}: encrypt sent messages.
 
@@ -1939,28 +1989,33 @@ def fish_modifier_out_cb(data, modifier, server, string):
     target = fish_param(parsed, 1)
     if command not in ("PRIVMSG", "NOTICE", "TOPIC") or not target:
         return string
-    if command != "TOPIC":
-        # the raw line keeps "@#chan" as recipient: only the text changes
-        target = fish_strip_statusmsg(server, target)
     if parsed.get("pos_text", "-1") == "-1":
         # TOPIC without text: just a query of the topic
         return string
+
+    text = parsed.get("text", "")
+    action = text.startswith("\x01ACTION ") and text.endswith("\x01")
+    body = text[8:].rstrip("\x01") if action else text
+    # sent as is also to a target with a key, like other FiSH clients do:
+    # key exchanges, CTCP other than ACTION (VERSION, PING…), empty text
+    clear_ok = (command == "NOTICE" and text.startswith("DH1080_")) or \
+        (text.startswith("\x01") and not action) or not body
+
+    if command != "TOPIC":
+        targets = fish_split_targets(target)
+        if len(targets) > 1:
+            return fish_multi_target_out(server, string, command, targets, clear_ok)
+        if targets:
+            target = targets[0]  # "#chan," is "#chan"
+        # the raw line keeps "@#chan" as recipient: only the text changes
+        target = fish_strip_statusmsg(server, target)
 
     info = fish_key_info(server, target)
     if info.status == KEY_NONE:
         if command == "PRIVMSG":
             fish_announce_unencrypted(server, target)
         return string
-
-    text = parsed.get("text", "")
-    if command == "NOTICE" and text.startswith("DH1080_"):
-        return string
-    action = text.startswith("\x01ACTION ") and text.endswith("\x01")
-    if text.startswith("\x01") and not action:
-        # other CTCP (VERSION, PING…): not encrypted, like other FiSH clients
-        return string
-    body = text[8:].rstrip("\x01") if action else text
-    if not body:
+    if clear_ok:
         return string
 
     if info.status == KEY_LOCKED:
@@ -1983,6 +2038,19 @@ def fish_modifier_out_cb(data, modifier, server, string):
                        weechat.color(weechat.config_color(fish_config_option["alert"])),
                        weechat.color("chat"), err))
         return ""
+
+    if command == "TOPIC":
+        # IRC has no multi-line topic: one cut by the server can't be decrypted
+        pos_command = max(0, int(parsed.get("pos_command", "0")))
+        wire = encrypted.encode("utf-8")[pos_command:].decode("utf-8")
+        if not fish_line_fits(server, wire):
+            fish_alert(fish_target_buffer(server, target),
+                       "%sEncrypted topic is too long for %s%s (%d bytes, limit %d): "
+                       "topic NOT set" % (
+                           weechat.color(weechat.config_color(fish_config_option["alert"])),
+                           server, weechat.color("chat"),
+                           fish_relayed_length(server, wire), fish_max_line_length(server)))
+            return ""
 
     fish_announce_encrypted(server, target)
     return encrypted

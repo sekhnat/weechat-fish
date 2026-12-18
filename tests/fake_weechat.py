@@ -118,6 +118,7 @@ class FakeWeeChat:
         self.buffers = {}          # pointer -> dict, in creation order
         self.secured = {}
         self.secure_locked = False
+        self.current = ""          # current buffer
 
     # -- test setup helpers ------------------------------------------------
 
@@ -354,6 +355,9 @@ class FakeWeeChat:
         return parse_irc_message(table["message"])
 
     # -- buffers --------------------------------------------------------------
+
+    def current_buffer(self):
+        return self.current
 
     def buffer_get_string(self, buffer, prop):
         buf = self.buffers.get(buffer)

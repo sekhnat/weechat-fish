@@ -372,6 +372,14 @@ The marker is display-only and is never sent.
 - Long messages are split so that every encrypted line fits the IRC line
   limit (`irc.server.*.split_msg_max_length`), instead of being cut off by the
   server.
+- An encrypted topic that would not fit the IRC line limit is **not set**,
+  and an alert says so: the server would cut it, and a cut topic can't be
+  decrypted. Shorten it.
+- A message to several targets in one line (`PRIVMSG #a,#b`, e.g. with
+  `/quote`) is **not sent** when one of them has a key: send to each target
+  separately. (`/msg #a,#b` already sends one message per target, each
+  encrypted or not.) Received messages are decrypted with the key of their
+  single target.
 - CTCP requests other than `/me` (VERSION, PING…) are sent as usual.
 - Encrypted topics are decrypted as they arrive. A topic WeeChat still holds
   encrypted (received while fish.py was not loaded, while secured data was
