@@ -17,21 +17,26 @@ clients.
 - **Built for WeeChat 4**: IRCv3 message tags, `draft/multiline`,
   `echo-message`, server `CASEMAPPING`, and long messages split to fit.
 
-## What's new in 0.14
+## What's new in 0.14 and 0.15
 
-Compared with version 0.13 and earlier:
+Compared with version 0.13 and earlier. Rows marked *(0.15)* are new in 0.15;
+the rest came with 0.14.
 
-| Area | 0.13 and earlier | 0.14 |
+| Area | 0.13 and earlier | 0.14 and 0.15 |
 | --- | --- | --- |
 | **Dependencies** | Compiled `blowfish.so` (C, via ctypes) plus PyCryptodome | A single pure-Python file; output is byte-identical to before |
 | **Installation** | Manual build; `~/.weechat/python` | No build step; WeeChat's XDG data directory, with autoload link |
 | **Multi-line messages** (`draft/multiline`) | Sent **in plain text** | Encrypted |
 | **Unexpected messages** | Lines the script couldn't parse were sent as they were | Fails closed: never sent unencrypted to a target with a key |
 | **Long messages** | Encrypted after WeeChat's split, then cut off by the server | Split so every encrypted line fits |
+| **Long topics** | Cut off by the server, so they can't be decrypted | Refused with an alert *(0.15)* |
+| **Messages to several targets** (`PRIVMSG #a,#b`) | Sent in plain text, also to a target with a key | Refused when a target has a key *(0.15)* |
 | **Notices** to a target with a key | Sent in plain text | Encrypted |
 | **Actions** (`/me`) | Whole CTCP encrypted | `ACTION +OK …`, the usual FiSH format; the old format is still decrypted |
 | **Key storage** | `fish.conf`, in plain text or Blowfish-ECB with `fish.secure.key` | WeeChat secured data (AES-256), migrated automatically |
 | **Keys in log files** | `/blowkey set`, `show` and `list` were logged | Never logged |
+| **Keys on screen** | Shown by `/blowkey set` and `list` | Hidden; fingerprints shown instead, `list -show` and `show` reveal keys *(0.15)* |
+| **Unusable keys** (e.g. `cbc:`) | Not told apart | Own alert and status `invalid`; nothing sent *(0.15)* |
 | **Secured data locked at startup** | The script unloaded itself | Stays loaded; works after `/secure decrypt` |
 | **DH1080 replacing a key** | Silent | Warning displayed; `fish.secure.dh1080_accept` can refuse it |
 | **Nick and channel matching** | Python `lower()` | The server's `CASEMAPPING` |
@@ -43,8 +48,10 @@ Compared with version 0.13 and earlier:
 | **Non-UTF-8 text** | Invalid bytes dropped | Shown as latin-1 |
 | **`/blowkey` errors** | Silent | Explains what is missing |
 | **Status display** | None | Bar item and buffer local variable `fish` |
+| **Editing `fish.conf` by hand** | Removed keys stayed active until a restart | `/reload fish` applies added, changed and removed keys *(0.15)* |
+| **Diagnostics** | None | `/blowkey doctor` explains the state of keys and targets *(0.15)* |
 | **Configuration** | Unversioned; integer option with names | Versioned file, `enum` option (WeeChat ≥ 4.1) |
-| **Tests** | None | 234 automated tests: crypto vectors plus end-to-end runs in a headless WeeChat |
+| **Tests** | None | Automated tests: crypto vectors, unit tests, and end-to-end runs in a headless WeeChat; CI on WeeChat 4.1 and the latest release *(0.15)* |
 
 ## Requirements
 
